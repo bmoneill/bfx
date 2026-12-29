@@ -1,0 +1,108 @@
+.TH BFX 1 "2026-12-29" "bfx" "User Commands"
+.SH NAME
+bfx \- interpreter, compiler, and REPL for brainfuck\-like languages
+.SH SYNOPSIS
+.B bfx
+.RI [ options... ]
+.RI [ file ]
+.SH DESCRIPTION
+.B bfx
+runs, compiles, or interactively evaluates programs written in brainfuck and
+related tape\-based esoteric programming languages.
+.SH OPTIONS
+.SS General interpreter options
+.TP
+.BI \-e " eof_behavior"
+Specify behavior when encountering EOF. Valid values are
+.B zero
+(the default, sets the current cell to zero),
+.B decrement
+(subtract one from the current cell), and
+.B unchanged
+(do not change the current cell).
+.TP
+.B \-i
+Separate code from input using
+.B !
+(Grin is not supported here).
+.TP
+.BI \-l " language"
+Specify the language to use (default: brainfuck). See
+.BR LANGUAGES .
+.TP
+.B \-r
+Run in interactive REPL mode (Weave is not supported here).
+.TP
+.BI \-t " tape_size"
+Specify the size of the tape, at least 1 (default: 30000).
+.SS Compiler options
+The
+.B bfx
+library and its headers must be installed where the C compiler can find them in
+order to use these options.
+.TP
+.B \-c
+Compile the given program to a native binary.
+.TP
+.BI \-o " output_file"
+Specify the output file (default:
+.IR ./a.out ).
+.SS Other options
+.TP
+.B \-D
+Default to degrees instead of radians (Grin).
+.TP
+.B \-h
+Print a help message and exit.
+.TP
+.BI \-P " precision"
+Specify the number of decimal places to print (Grin). Default is 4.
+.TP
+.B \-v
+Print version information and exit.
+.SH LANGUAGES
+.TP
+.B brainfork
+brainfuck with a
+.B Y
+instruction which forks the running program.
+.TP
+.B brainfuck
+The default.
+.TP
+.B grin
+A brainfuck\-like language with floating point cells and math instructions.
+.TP
+.B pbrain
+brainfuck with procedures.
+.TP
+.B weave
+brainfuck with multiple threads and a shared tape.
+.SH EXIT STATUS
+.B bfx
+exits with status 0 on success and a non\-zero status if an error occurs.
+.SH EXAMPLES
+Run a program:
+.PP
+.RS
+.nf
+bfx hello.b
+.fi
+.RE
+.PP
+Start a Grin REPL:
+.PP
+.RS
+.nf
+bfx \-l grin \-r
+.fi
+.RE
+.SH BUGS
+Report bugs at
+.UR https://github.com/bmoneill/bfx/issues
+.UE .
+.SH AUTHOR
+Ben O'Neill <ben@oneill.sh>
+.SH COPYRIGHT
+Copyright (c) 2022\-2026 Ben O'Neill. This work is released under the terms of the
+MIT License.

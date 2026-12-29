@@ -97,3 +97,14 @@ foreach(header IN LISTS LIBRARY_PUBLIC_HEADERS)
     get_filename_component(header_name ${header} NAME)
     install(FILES ${header} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/bfx RENAME ${header_name})
 endforeach()
+
+# pkg-config file. The prefix is relative to the .pc file, so that it stays
+# correct with cmake --install --prefix.
+file(RELATIVE_PATH BFX_PC_PREFIX
+    "${CMAKE_INSTALL_FULL_LIBDIR}/pkgconfig"
+    "${CMAKE_INSTALL_PREFIX}")
+string(REGEX REPLACE "/$" "" BFX_PC_PREFIX "${BFX_PC_PREFIX}")
+cmake_path(APPEND BFX_PC_LIBDIR "\${prefix}" "${CMAKE_INSTALL_LIBDIR}")
+cmake_path(APPEND BFX_PC_INCLUDEDIR "\${prefix}" "${CMAKE_INSTALL_INCLUDEDIR}")
+configure_file(libbfx.pc.in libbfx.pc @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/libbfx.pc DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
