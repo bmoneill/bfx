@@ -598,14 +598,15 @@ void test_bfx_grin_init_WhereBracketIsUnmatched(void) {
 
 void test_bfx_grin_init_WhereBracketIsInPrintString(void) {
     initialize("([)}[{](])");
-    bfx.tape = NULL;
-    bfx.lang = BFX_LANG_grin;
+    bfx.tape             = NULL;
+    bfx.lang             = BFX_LANG_grin;
+    const char* original = bfx.program;
 
     REDIRECT_STDOUT;
     ret = bfx_interpret(&bfx);
     RESTORE_STDOUT;
     TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, ret);
     TEST_ASSERT_EQUAL_INT(1, bfx.loops_len);
-    TEST_ASSERT_EQUAL_PTR(program, bfx.program);
+    TEST_ASSERT_EQUAL_PTR(original, bfx.program);
     bfx_interpret_free(&bfx);
 }

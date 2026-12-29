@@ -118,7 +118,7 @@ void test_bfx_interpret_WhereProcedureWasDefinedInAPreviousRun(void) {
     bfx.lang = BFX_LANG_pbrain;
     TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_interpret(&bfx));
 
-    program[bfx.program_len++] = ':';
+    bfx.program[bfx.program_len++] = ':';
     TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_interpret(&bfx));
     TEST_ASSERT_EQUAL_INT(2, bfx.tape[0]);
 
@@ -134,7 +134,7 @@ void test_bfx_op_pbrain_call_WhereAPreviousRunOverflowed(void) {
 
     // Like a REPL that carries on: skip the failed input, then call procedure 2
     bfx.ip = bfx.program_len;
-    strcat(program, "+:");
+    strcat(bfx.program, "+:");
     bfx.program_len += 2;
     TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_interpret(&bfx));
     TEST_ASSERT_EQUAL_INT(3, bfx.tape[0]);
