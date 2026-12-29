@@ -10,5 +10,6 @@
 #include "bfx.h"
 
 BFX_Error bfx_interpret(BFX*);
+void      bfx_interpret_free(BFX*);
 
 #endif

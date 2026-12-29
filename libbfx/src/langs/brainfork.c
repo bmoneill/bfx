@@ -20,22 +20,48 @@ static BFX_Error (*bfx_brainfork_ops[128])(BFX*, BFX_FileIndex*) = {
  */
 BFX_Error bfx_brainfork_init(BFX* bfx) {
     if (!bfx->lang_data) {
-        bfx->lang_data = calloc(1, sizeof(BFX_BrainforkData));
+        BFX_BrainforkData* data = calloc(1, sizeof(BFX_BrainforkData));
+        if (!data || pthread_mutex_init(&data->lock, NULL)) {
+            BFX_ERROR("Cannot initialize thread data.");
+            free(data);
+            return BFX_OUT_OF_MEMORY_ERROR;
+        }
+        bfx->lang_data = data;
     }
     return bfx_build_loops(bfx);
 }
 
 /**
  * @brief Run the Brainfork interpreter
+ *
+ * This function runs the program and then joins every thread it forked,
+ * including threads forked by other child threads.
+ *
  * @param bfx Pointer to the interpreter struct
+ * @return The error code of the parent thread, or else of the first child thread to fail
  */
 BFX_Error bfx_brainfork_run(BFX* bfx) {
     BFX_Error          ret  = bfx_parse_ops(bfx, bfx_brainfork_ops);
 
     BFX_BrainforkData* data = bfx->lang_data;
+
+    // Children may fork while they are being joined, so the count is re-read under the lock
+    pthread_mutex_lock(&data->lock);
     for (size_t i = 0; i < data->thread_count; i++) {
-        pthread_join(data->threads[i], NULL);
+        pthread_t thread = data->threads[i];
+        pthread_mutex_unlock(&data->lock);
+        pthread_join(thread, NULL);
+        pthread_mutex_lock(&data->lock);
     }
+
+    if (!ret) {
+        ret = data->error;
+    }
+
+    // Reset the bookkeeping so the next run (e.g. the next REPL line) starts fresh
+    data->thread_count = 0;
+    data->error        = BFX_SUCCESS;
+    pthread_mutex_unlock(&data->lock);
     return ret;
 }
 
@@ -44,32 +70,75 @@ BFX_Error bfx_brainfork_run(BFX* bfx) {
  * @param arg Pointer to the interpreter struct
  */
 void* bfx_brainfork_run_child(void* arg) {
-    BFX* bfx = (BFX*) arg;
-    bfx_parse_ops(bfx, bfx_brainfork_ops);
+    BFX*      bfx = (BFX*) arg;
+    BFX_Error ret = bfx_parse_ops(bfx, bfx_brainfork_ops);
+    if (ret) {
+        BFX_BrainforkData* data = bfx->lang_data;
+        pthread_mutex_lock(&data->lock);
+        if (!data->error) {
+            data->error = ret;
+        }
+        pthread_mutex_unlock(&data->lock);
+    }
+    free(bfx->tape);
     free(bfx);
     return NULL;
+}
+
+/**
+ * @brief Release the Brainfork language data
+ * @param bfx Pointer to the interpreter struct
+ */
+void bfx_brainfork_free(BFX* bfx) {
+    BFX_BrainforkData* data = bfx->lang_data;
+    if (data) {
+        pthread_mutex_destroy(&data->lock);
+        free(data);
+        bfx->lang_data = NULL;
+    }
 }
 
 /**
  * @brief Fork (brainfork)
  */
 BFX_Error bfx_op_brainfork_fork(BFX* bfx, BFX_FileIndex* index) {
-    BFX_BrainforkData* data = bfx->lang_data;
-    if (data->thread_count >= BFX_MAX_THREADS) {
-        BFX_ERROR("Maximum thread count reached");
+    BFX_BrainforkData* data     = bfx->lang_data;
+    BFX*               childBFX = malloc(sizeof(BFX));
+    uint8_t*           tape     = malloc(bfx->tape_size);
+    if (!childBFX || !tape) {
+        free(childBFX);
+        free(tape);
         return BFX_OUT_OF_MEMORY_ERROR;
     }
 
-    BFX* childBFX = malloc(sizeof(BFX));
     memcpy(childBFX, bfx, sizeof(BFX));
-    childBFX->tape = calloc(bfx->tape_size, sizeof(uint8_t));
+    childBFX->tape = tape;
     memcpy(childBFX->tape, bfx->tape, bfx->tape_size);
 
     bfx->tape[bfx->tp] = 0;
-    childBFX->tp++;
+    bfx_op_brainfuck_inc_tp(childBFX, index);
     childBFX->tape[childBFX->tp] = 1;
     childBFX->ip++;
 
-    pthread_create(&data->threads[data->thread_count++], NULL, bfx_brainfork_run_child, childBFX);
-    return BFX_SUCCESS;
+    BFX_Error ret = BFX_SUCCESS;
+    pthread_mutex_lock(&data->lock);
+    if (data->thread_count >= BFX_MAX_THREADS) {
+        BFX_ERROR("Maximum thread count reached");
+        ret = BFX_OUT_OF_MEMORY_ERROR;
+    } else if (pthread_create(&data->threads[data->thread_count],
+                              NULL,
+                              bfx_brainfork_run_child,
+                              childBFX)) {
+        BFX_ERROR("Cannot create thread.");
+        ret = BFX_RUNTIME_ERROR;
+    } else {
+        data->thread_count++;
+    }
+    pthread_mutex_unlock(&data->lock);
+
+    if (ret) {
+        free(tape);
+        free(childBFX);
+    }
+    return ret;
 }

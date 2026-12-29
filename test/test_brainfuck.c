@@ -201,3 +201,33 @@ void test_bfx_op_putchar(void) {
     TEST_ASSERT_EQUAL_STRING("A", stdout_buffer);
 #endif
 }
+
+void test_bfx_op_getchar_WhereInputIsIntegrated_WhereByteIs0xFF(void) {
+    INITIALIZE(",!\xff");
+    bfx.program_len = 1; // The loader ends the program at '!'
+    bfx.input_start = 2;
+    bfx.input_len   = bfx.input_start + 1;
+    bfx.input_ptr   = bfx.input_start;
+    bfx.receiving   = true;
+    bfx.flags |= BFX_FLAG_SEPARATE_INPUT_AND_SOURCE;
+    ret = bfx_interpret(&bfx);
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, ret);
+    TEST_ASSERT_EQUAL_INT(255, bfx.tape[bfx.tp]);
+}
+
+void test_bfx_op_getchar_WhereInputIsNotIntegrated_WhereByteIs0xFF(void) {
+#ifdef WIN32
+    TEST_IGNORE_MESSAGE(
+        "Test not supported on Windows due to lack of support for redirecting stdin");
+#else
+    INITIALIZE(",");
+    bfx.receiving = true;
+
+    WRITE_TO_STDIN("\xff");
+    clearerr(stdin);
+    ret = bfx_interpret(&bfx);
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, ret);
+    TEST_ASSERT_EQUAL_INT(255, bfx.tape[bfx.tp]);
+    TEST_ASSERT_TRUE(bfx.receiving);
+#endif
+}
