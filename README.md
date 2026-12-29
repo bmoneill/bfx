@@ -78,6 +78,7 @@ these options. Compiled code may be run without the `bfx` library.
 ### Other Options
 
 - `-D`: Default to degrees instead of radians (Grin).
+- `-h`, `--help`: Print usage information.
 - `-P precision`: Specify the number of decimal places to print (Grin). Default
   is 4.
 - `-v`: Print version information.

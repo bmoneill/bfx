@@ -39,8 +39,17 @@ static int          get_eof_behavior(const char*);
 static BFX_Language get_language(const char*);
 static int          load_stdin(BFX*);
 static int          parse_int(const char*, int, int*);
-static void         print_usage(const char*);
+static void         print_help(const char*);
+static void         print_usage(FILE*, const char*);
 static void         print_version(const char*);
+
+/**
+ * @brief Long forms of the command-line options.
+ */
+static const struct option long_options[] = {
+    { "help", no_argument, NULL, 'h' },
+    { NULL, 0, NULL, 0 },
+};
 
 /**
  * @brief Entry point.
@@ -62,26 +71,23 @@ int main(int argc, char* argv[]) {
     bfx.lang         = BFX_LANG_brainfuck;
 
     int opt;
-    while ((opt = getopt(argc, argv, "cdDe:il:o:P:rst:v")) != -1) {
+    while ((opt = getopt_long(argc, argv, "cDe:hil:o:P:rt:v", long_options, NULL)) != -1) {
         switch (opt) {
         case 'c':
             compile = true;
-            break;
-        case 'd':
-            bfx.flags |= BFX_FLAG_DEBUG;
             break;
         case 'D':
             bfx.flags |= BFX_FLAG_DEGREES;
             break;
         case 'e':
             if ((bfx.eof_behavior = get_eof_behavior(optarg)) == -1) {
-                print_usage(argv[0]);
+                print_usage(stderr, argv[0]);
                 return EXIT_FAILURE;
             }
             break;
-        case 'G':
-            bfx.lang = BFX_LANG_grin;
-            break;
+        case 'h':
+            print_help(argv[0]);
+            return EXIT_SUCCESS;
         case 'i':
             bfx.flags |= BFX_FLAG_SEPARATE_INPUT_AND_SOURCE;
             break;
@@ -91,26 +97,20 @@ int main(int argc, char* argv[]) {
         case 'o':
             output_path = optarg;
             break;
-        case 'p':
-            bfx.lang = BFX_LANG_pbrain;
-            break;
         case 'P':
             if (parse_int(optarg, 0, &precision)) {
                 fprintf(stderr, "Error: Invalid precision '%s'.\n", optarg);
-                print_usage(argv[0]);
+                print_usage(stderr, argv[0]);
                 return EXIT_FAILURE;
             }
             break;
         case 'r':
             bfx.flags |= BFX_FLAG_REPL;
             break;
-        case 's':
-            bfx.flags |= BFX_FLAG_DISABLE_SPECIAL_INSTRUCTIONS;
-            break;
         case 't':
             if (parse_int(optarg, 1, &tape_size)) {
                 fprintf(stderr, "Error: Invalid tape size '%s'.\n", optarg);
-                print_usage(argv[0]);
+                print_usage(stderr, argv[0]);
                 return EXIT_FAILURE;
             }
             bfx.tape_size = tape_size;
@@ -118,14 +118,8 @@ int main(int argc, char* argv[]) {
         case 'v':
             print_version(argv[0]);
             return EXIT_SUCCESS;
-        case 'w':
-            bfx.lang = BFX_LANG_weave;
-            break;
-        case 'Y':
-            bfx.lang = BFX_LANG_brainfork;
-            break;
         default:
-            print_usage(argv[0]);
+            print_usage(stderr, argv[0]);
             return EXIT_FAILURE;
         }
     }
@@ -137,7 +131,7 @@ int main(int argc, char* argv[]) {
     /**** Error checking *****/
     if (bfx.lang == BFX_LANG_UNKNOWN) {
         fprintf(stderr, "Error: Unknown language specified.\n");
-        print_usage(argv[0]);
+        print_usage(stderr, argv[0]);
         return EXIT_FAILURE;
     }
 
@@ -153,7 +147,7 @@ int main(int argc, char* argv[]) {
 
     if (!compile && bfx.flags & BFX_FLAG_REPL && path) {
         fprintf(stderr, "Error: REPL mode does not accept a path.\n");
-        print_usage(argv[0]);
+        print_usage(stderr, argv[0]);
         return EXIT_FAILURE;
     }
 
@@ -309,13 +303,40 @@ static int parse_int(const char* s, int min, int* value) {
 }
 
 /**
- * @brief Prints the usage message for the program.
+ * @brief Prints the usage message and a description of each option.
  *
  * @param argv0 The name of the program as it was invoked.
  */
-static void print_usage(const char* argv0) {
-    fprintf(stderr,
-            "Usage: %s [-cdDirsv] [-e eof_behavior] [-l language] [-o output_file] [-P "
+static void print_help(const char* argv0) {
+    print_usage(stdout, argv0);
+    printf("\n"
+           "If file is not specified, source code is read from standard input.\n"
+           "\n"
+           "Options:\n"
+           "  -c               Compile the program to a native binary.\n"
+           "  -D               Default to degrees instead of radians (Grin).\n"
+           "  -e eof_behavior  Behavior on EOF: zero (default), decrement, or unchanged.\n"
+           "  -h, --help       Print this help message.\n"
+           "  -i               Separate code from input using '!' (not supported by Grin).\n"
+           "  -l language      brainfork, brainfuck (default), grin, pbrain, or weave.\n"
+           "  -o output_file   Output file for -c (default: ./a.out).\n"
+           "  -P precision     Number of decimal places to print (Grin, default: %d).\n"
+           "  -r               Run in interactive REPL mode (not supported by Weave).\n"
+           "  -t tape_size     Size of the tape (default: %d).\n"
+           "  -v               Print version information.\n",
+           BFX_GRIN_DEFAULT_PRECISION,
+           BFX_DEFAULT_TAPE_SIZE);
+}
+
+/**
+ * @brief Prints the usage message for the program.
+ *
+ * @param stream The stream to print to.
+ * @param argv0 The name of the program as it was invoked.
+ */
+static void print_usage(FILE* stream, const char* argv0) {
+    fprintf(stream,
+            "Usage: %s [-cDhirv] [-e eof_behavior] [-l language] [-o output_file] [-P "
             "precision] [-t tape_size] [file]\n",
             argv0);
 }
