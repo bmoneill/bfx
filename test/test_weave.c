@@ -87,6 +87,17 @@ void test_bfx_weave_free_WhereRunTwiceOnSharedTape(void) {
     TEST_ASSERT_EQUAL_INT(2, bfx.tape[0]);
 }
 
+void test_bfx_weave_run_WhereThreadFails(void) {
+    initialize("+;[]");
+    bfx.lang = BFX_LANG_weave;
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_weave_init(&bfx));
+
+    // Hide the second thread's loop so that '[' fails at run time
+    THREAD(1).loops_len = 0;
+    TEST_ASSERT_EQUAL_INT(BFX_SYNTAX_ERROR, bfx_weave_run(&bfx));
+    bfx_weave_free(&bfx);
+}
+
 void test_bfx_weave_run_WhereThreadReadsInput(void) {
 #ifdef WIN32
     TEST_IGNORE_MESSAGE(

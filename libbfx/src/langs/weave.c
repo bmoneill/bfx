@@ -144,7 +144,11 @@ BFX_Error bfx_weave_run(BFX* bfx) {
     }
 
     for (size_t i = 0; i < started; i++) {
-        pthread_join(threads[i], NULL);
+        void* thread_ret;
+        pthread_join(threads[i], &thread_ret);
+        if (!ret) {
+            ret = (BFX_Error) (intptr_t) thread_ret;
+        }
 
         // Give the thread its own tape back if it finished on the shared one
         if (data->threads[i].tape == bfx->tape) {
@@ -181,14 +185,14 @@ void bfx_weave_free(BFX* bfx) {
  * @brief Thread entry point for Weave interpreter threads
  *
  * @param data Pointer to the Weave wrapper struct
- * @return NULL
+ * @return The thread's error code, cast to a pointer
  */
 static void* bfx_weave_create(void* data) {
     BFX_WeaveWrapper* wrapper = (BFX_WeaveWrapper*) data;
     BFX*              bfx     = wrapper->bfx;
-    bfx_parse_ops(bfx, wrapper->ops);
+    BFX_Error         ret     = bfx_parse_ops(bfx, wrapper->ops);
     free(wrapper);
-    return NULL;
+    return (void*) (intptr_t) ret;
 }
 
 /**
