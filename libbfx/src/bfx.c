@@ -15,6 +15,38 @@
 static int bfx_load_file(BFX*, const char*);
 
 /**
+ * @brief Initializes a BFX instance with default settings.
+ *
+ * The instance is zeroed, set to interpret BFX_DEFAULT_LANG with the default maximum input size
+ * and EOF behavior, marked as receiving input, and given a zeroed tape of BFX_DEFAULT_TAPE_SIZE
+ * cells. Any setting may be changed afterwards. To change the tape size, free `tape`, allocate a
+ * new one and update `tape_size`. Release the instance with bfx_free().
+ *
+ * @param bfx Pointer to the BFX instance. Memory it already refers to is not freed.
+ * @return BFX_SUCCESS, BFX_RUNTIME_ERROR if bfx is NULL,
+ *         or BFX_OUT_OF_MEMORY_ERROR if the tape cannot be allocated.
+ */
+BFX_Error bfx_init(BFX* bfx) {
+    if (!bfx) {
+        return BFX_RUNTIME_ERROR;
+    }
+
+    memset(bfx, 0, sizeof(BFX));
+    bfx->receiving    = true;
+    bfx->tape_size    = BFX_DEFAULT_TAPE_SIZE;
+    bfx->input_max    = BFX_DEFAULT_INPUT_MAX;
+    bfx->eof_behavior = BFX_DEFAULT_EOF_BEHAVIOR;
+    bfx->lang         = BFX_DEFAULT_LANG;
+
+    if (!(bfx->tape = calloc(bfx->tape_size, sizeof(uint8_t)))) {
+        BFX_ERROR("Cannot allocate memory for the tape.");
+        return BFX_OUT_OF_MEMORY_ERROR;
+    }
+
+    return BFX_SUCCESS;
+}
+
+/**
  * @brief Frees the memory allocated for the BFX instance.
  *
  * This function frees the memory allocated for the BFX instance, including the program buffer,

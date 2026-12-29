@@ -11,6 +11,27 @@ void setUp(void) {
 }
 void tearDown(void) {}
 
+void test_bfx_init(void) {
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_init(&bfx));
+
+    TEST_ASSERT_TRUE(bfx.receiving);
+    TEST_ASSERT_NOT_NULL(bfx.tape);
+    TEST_ASSERT_EQUAL_INT(BFX_DEFAULT_TAPE_SIZE, bfx.tape_size);
+    TEST_ASSERT_EQUAL_INT(BFX_DEFAULT_INPUT_MAX, bfx.input_max);
+    TEST_ASSERT_EQUAL_INT(BFX_DEFAULT_EOF_BEHAVIOR, bfx.eof_behavior);
+    TEST_ASSERT_EQUAL_INT(BFX_LANG_brainfuck, bfx.lang);
+    TEST_ASSERT_NULL(bfx.program);
+    TEST_ASSERT_NULL(bfx.loops);
+    TEST_ASSERT_NULL(bfx.lang_data);
+
+    bfx_free(&bfx);
+    TEST_ASSERT_NULL(bfx.tape);
+}
+
+void test_bfx_init_WhereBFXIsNULL(void) {
+    TEST_ASSERT_EQUAL_INT(BFX_RUNTIME_ERROR, bfx_init(NULL));
+}
+
 void test_bfx_free_WhereBFXIsNULL(void) {
     bfx_free(NULL); // No crash
 }
