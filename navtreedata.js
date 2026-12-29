@@ -26,23 +26,24 @@ var NAVTREE =
 [
   [ "bfx", "index.html", [
     [ "Data Structures", "annotated.html", [
-      [ "Table of Contents", "index.html#autotoc_md0", null ],
-      [ "Overview", "index.html#autotoc_md1", null ],
-      [ "Building", "index.html#autotoc_md2", [
-        [ "Linux / macOS", "index.html#autotoc_md3", null ]
+      [ "Table of Contents", "index.html#table-of-contents", null ],
+      [ "Overview", "index.html#overview", null ],
+      [ "Building", "index.html#building", [
+        [ "Requirements", "index.html#requirements", null ],
+        [ "Linux / macOS", "index.html#linux--macos", null ]
       ] ],
-      [ "Usage", "index.html#autotoc_md4", [
-        [ "General Interpreter Options", "index.html#autotoc_md5", null ],
-        [ "Compiler Options", "index.html#autotoc_md6", null ],
-        [ "Other Options", "index.html#autotoc_md7", null ],
-        [ "Languages", "index.html#autotoc_md8", null ]
+      [ "Usage", "index.html#usage", [
+        [ "General Interpreter Options", "index.html#general-interpreter-options", null ],
+        [ "Compiler Options", "index.html#compiler-options", null ],
+        [ "Other Options", "index.html#other-options", null ],
+        [ "Languages", "index.html#languages", null ]
       ] ],
-      [ "Testing", "index.html#autotoc_md9", null ],
-      [ "Extending", "index.html#autotoc_md10", null ],
-      [ "Screenshots", "index.html#autotoc_md11", null ],
-      [ "Further Reading", "index.html#autotoc_md12", null ],
-      [ "Bugs", "index.html#autotoc_md13", null ],
-      [ "License", "index.html#autotoc_md14", null ],
+      [ "Testing", "index.html#testing", null ],
+      [ "Extending", "index.html#extending", null ],
+      [ "Screenshots", "index.html#screenshots", null ],
+      [ "Further Reading", "index.html#further-reading", null ],
+      [ "Bugs", "index.html#bugs", null ],
+      [ "License", "index.html#license", null ],
       [ "Data Structures", "annotated.html", "annotated_dup" ],
       [ "Data Structure Index", "classes.html", null ],
       [ "Data Fields", "functions.html", [
@@ -66,8 +67,9 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"pbrain_8c.html#ad04e4f9798ae6eb69b7841ed95279f9b"
+"pbrain_8c.html#ab76e647774a140f71ff2ad51155aa183"
 ];
 
-var SYNCONMSG = 'click to disable panel synchronisation';
-var SYNCOFFMSG = 'click to enable panel synchronisation';
+var SYNCONMSG = 'click to disable panel synchronization';
+var SYNCOFFMSG = 'click to enable panel synchronization';
+var LISTOFALLMEMBERS = 'List of all members';

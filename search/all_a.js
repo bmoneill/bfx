@@ -1,7 +1,8 @@
 var searchData=
 [
-  ['stack_0',['stack',['../structBFX__PBrainData.html#ae9a4bcdcfec47bcbd29c922cc25ad989',1,'BFX_PBrainData']]],
-  ['stack_5ftop_1',['stack_top',['../structBFX__PBrainData.html#af32bd1d18e67ac21e1cee86c7f08b47b',1,'BFX_PBrainData']]],
-  ['start_2',['start',['../structBFX__Block.html#a28b0761c88c7cc8b5013fcad3aafc88a',1,'BFX_Block']]],
-  ['start_5fidx_3',['start_idx',['../structBFX__PBrainProcedure.html#a65c9172596be2d2c8669f8fc018905e2',1,'BFX_PBrainProcedure']]]
+  ['reading_0',['Further Reading',['../index.html#further-reading',1,'']]],
+  ['readme_2emd_1',['README.md',['../README_8md.html',1,'']]],
+  ['receiving_2',['receiving',['../structBFX.html#a3264ca17406556a54abe56667f2c8611',1,'BFX']]],
+  ['reg_3',['reg',['../structBFX__GrinData.html#a6fcd40dd2daca2f4560378c3cddc5cd6',1,'BFX_GrinData']]],
+  ['requirements_4',['Requirements',['../index.html#requirements',1,'']]]
 ];

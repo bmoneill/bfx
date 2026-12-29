@@ -8,5 +8,6 @@ var searchData=
   ['input_5fstart_5',['input_start',['../structBFX.html#a604d49c19d5995a05b74c4239b058191',1,'BFX']]],
   ['interpret_2ec_6',['interpret.c',['../interpret_8c.html',1,'']]],
   ['interpret_2eh_7',['interpret.h',['../interpret_8h.html',1,'']]],
-  ['ip_8',['ip',['../structBFX.html#addd335afdb9230f431842ebb6cbbce62',1,'BFX']]]
+  ['interpreter_20options_8',['General Interpreter Options',['../index.html#general-interpreter-options',1,'']]],
+  ['ip_9',['ip',['../structBFX.html#addd335afdb9230f431842ebb6cbbce62',1,'BFX']]]
 ];
