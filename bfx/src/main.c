@@ -163,8 +163,7 @@ int main(int argc, char* argv[]) {
 
     /*** Run ****/
     if (compile) {
-        bfx_compile(path, output_path, &bfx);
-        return EXIT_SUCCESS;
+        return bfx_compile(path, output_path, &bfx) ? EXIT_FAILURE : EXIT_SUCCESS;
     }
 
     if (bfx.lang != BFX_LANG_grin) {
