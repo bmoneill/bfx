@@ -26,6 +26,18 @@ if(WIN32)
   add_compile_definitions("WIN32=1")
 endif()
 
+# Let installed binaries find libbfx relative to their own location
+file(RELATIVE_PATH BFX_BIN_TO_LIB
+    "${CMAKE_INSTALL_PREFIX}/bin"
+    "${CMAKE_INSTALL_FULL_LIBDIR}")
+if(NOT CMAKE_INSTALL_RPATH)
+  if(APPLE)
+    set(CMAKE_INSTALL_RPATH "@loader_path/${BFX_BIN_TO_LIB}")
+  else()
+    set(CMAKE_INSTALL_RPATH "$ORIGIN/${BFX_BIN_TO_LIB}")
+  endif()
+endif()
+
 function(Enable_Sanitizers)
   include(CheckCSourceCompiles)
   set(sanitizers -fsanitize=address,undefined)
