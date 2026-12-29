@@ -46,6 +46,7 @@ int main(int argc, char* argv[]) {
 
     memset(&bfx, 0, sizeof(bfx));
     bfx.flags        = 0;
+    bfx.receiving    = true;
     bfx.input_max    = BFX_DEFAULT_INPUT_MAX;
     bfx.tape_size    = BFX_DEFAULT_TAPE_SIZE;
     bfx.eof_behavior = BFX_DEFAULT_EOF_BEHAVIOR;
