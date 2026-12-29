@@ -14,9 +14,11 @@
  * proper execution flow during interpretation.
  *
  * @param bfx The BFX instance to build loops for.
+ * @return BFX_SUCCESS, BFX_SYNTAX_ERROR for unmatched brackets,
+ *         or BFX_OUT_OF_MEMORY_ERROR if an allocation fails.
  *
- * @note This function does not return a value. If an error occurs (such as exceeding MAX_LOOPS),
- *       it prints an error message and terminates the program using exit(EXIT_FAILURE).
+ * @note The loop array is grown as needed and reused by later calls, so `bfx->loops` must be
+ *       NULL or a heap allocation of `bfx->loops_size` entries.
  */
 BFX_Error bfx_build_loops(BFX* bfx) {
     BFX_FileIndex* stack      = malloc(sizeof(BFX_FileIndex) * BFX_INITIAL_LOOP_SIZE);
@@ -25,15 +27,30 @@ BFX_Error bfx_build_loops(BFX* bfx) {
     int            line       = 1;
     int            line_idx   = 0;
     bfx->loops_len            = 0;
-    bfx->loops_size           = BFX_INITIAL_LOOP_SIZE;
-    bfx->loops                = malloc(sizeof(BFX_Block) * BFX_INITIAL_LOOP_SIZE);
+
+    if (!bfx->loops) {
+        bfx->loops_size = BFX_INITIAL_LOOP_SIZE;
+        bfx->loops      = malloc(sizeof(BFX_Block) * bfx->loops_size);
+    }
+
+    if (!stack || !bfx->loops) {
+        BFX_ERROR("Cannot allocate memory for loop storage.");
+        free(stack);
+        return BFX_OUT_OF_MEMORY_ERROR;
+    }
 
     for (size_t i = 0; i < bfx->program_len; i++) {
         line_idx++;
         if (bfx->program[i] == '[') {
             if (stack_top >= stack_size) {
                 stack_size *= 2;
-                stack = realloc(stack, sizeof(BFX_FileIndex) * stack_size);
+                BFX_FileIndex* new_stack = realloc(stack, sizeof(BFX_FileIndex) * stack_size);
+                if (!new_stack) {
+                    BFX_ERROR("Cannot reallocate memory for loop storage.");
+                    free(stack);
+                    return BFX_OUT_OF_MEMORY_ERROR;
+                }
+                stack = new_stack;
             }
             stack[stack_top].idx      = i;
             stack[stack_top].line     = line;
@@ -47,6 +64,17 @@ BFX_Error bfx_build_loops(BFX* bfx) {
                         line_idx);
                 free(stack);
                 return BFX_SYNTAX_ERROR;
+            }
+            if (bfx->loops_len >= bfx->loops_size) {
+                size_t     new_size = bfx->loops_size ? bfx->loops_size * 2 : BFX_INITIAL_LOOP_SIZE;
+                BFX_Block* new_loops = realloc(bfx->loops, sizeof(BFX_Block) * new_size);
+                if (!new_loops) {
+                    BFX_ERROR("Cannot reallocate memory for loop storage.");
+                    free(stack);
+                    return BFX_OUT_OF_MEMORY_ERROR;
+                }
+                bfx->loops      = new_loops;
+                bfx->loops_size = new_size;
             }
             BFX_FileIndex start                     = stack[--stack_top];
             bfx->loops[bfx->loops_len].start        = start;

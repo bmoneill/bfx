@@ -8,7 +8,7 @@ void setUp(void) {}
 void tearDown(void) {}
 
 void test_bfx_build_loops(void) {
-    BFX         bfx;
+    BFX         bfx     = { 0 };
     const char* program = "[-]";
     bfx.program         = (char*) program;
     bfx.program_len     = strlen(program);
@@ -17,10 +17,11 @@ void test_bfx_build_loops(void) {
     BFX_Error ret       = bfx_build_loops(&bfx);
 
     TEST_ASSERT_EQUAL_INT(0, ret);
+    free(bfx.loops);
 }
 
 void test_bfx_build_loops_WithUnmatchedBrackets(void) {
-    BFX         bfx;
+    BFX         bfx     = { 0 };
     const char* program = "[-";
     bfx.program         = (char*) program;
     bfx.program_len     = strlen(program);
@@ -29,6 +30,39 @@ void test_bfx_build_loops_WithUnmatchedBrackets(void) {
     BFX_Error ret       = bfx_build_loops(&bfx);
 
     TEST_ASSERT_EQUAL_INT(BFX_SYNTAX_ERROR, ret);
+    free(bfx.loops);
+}
+
+void test_bfx_build_loops_WithMoreLoopsThanInitialSize(void) {
+    BFX    bfx   = { 0 };
+    size_t count = BFX_INITIAL_LOOP_SIZE * 2 + 1;
+    bfx.program  = malloc(count * 2);
+    for (size_t i = 0; i < count; i++) {
+        bfx.program[i * 2]     = '[';
+        bfx.program[i * 2 + 1] = ']';
+    }
+    bfx.program_len = count * 2;
+
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_build_loops(&bfx));
+    TEST_ASSERT_EQUAL_INT(count, bfx.loops_len);
+    TEST_ASSERT_EQUAL_INT((count - 1) * 2, bfx.loops[count - 1].start.idx);
+    free(bfx.program);
+    free(bfx.loops);
+}
+
+void test_bfx_build_loops_ReusesLoopArray(void) {
+    BFX         bfx     = { 0 };
+    const char* program = "[-]";
+    bfx.program         = (char*) program;
+    bfx.program_len     = strlen(program);
+
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_build_loops(&bfx));
+    BFX_Block* loops = bfx.loops;
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_build_loops(&bfx));
+
+    TEST_ASSERT_EQUAL_PTR(loops, bfx.loops);
+    TEST_ASSERT_EQUAL_INT(1, bfx.loops_len);
+    free(bfx.loops);
 }
 
 static int       op_count;

@@ -34,7 +34,7 @@
 /**
  * @brief Head of the compiled program
  */
-#define BFX_COMPILE_HEAD "#include <bfx/interpret.h>\nint main(void) {BFX bfx;"
+#define BFX_COMPILE_HEAD "#include <bfx/interpret.h>\nint main(void) {BFX bfx = {0};"
 #endif
 
 #ifndef BFX_TMP_FILE_PATH
