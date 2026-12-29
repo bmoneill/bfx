@@ -6,7 +6,6 @@
 #include "bfx.h"
 
 #include "interpret.h"
-#include "langs/util.h"
 
 #include <errno.h>
 #include <limits.h>
@@ -20,7 +19,7 @@
  */
 #define BFX_INITIAL_FILE_SIZE 4096
 
-static int bfx_check_blocks(const BFX*, size_t);
+static int bfx_check_blocks(const BFX*, size_t, bool);
 static int bfx_load_file(BFX*, const char*);
 
 /**
@@ -143,14 +142,13 @@ BFX_Error bfx_run_repl(BFX* bfx) {
 
         snprintf(bfx->program + prog_len_old, bfx->program_size - prog_len_old, "%s", input);
 
-        int blocks = bfx_check_blocks(bfx, block_start);
+        int blocks = bfx_check_blocks(bfx, block_start, false);
         if (blocks > 0) {
             continue;
         }
 
         if (blocks < 0) {
-            // Report the error, then remove the bad input before any of it runs
-            bfx_build_loops(bfx);
+            // Remove the bad input before any of it runs
             bfx->program_len = block_start;
         } else {
             // Errors are reported by the interpreter and do not end the session
@@ -162,10 +160,8 @@ BFX_Error bfx_run_repl(BFX* bfx) {
 
     // Input ended inside a loop or procedure
     if (block_start < bfx->program_len) {
-        if (!(ret = bfx_build_loops(bfx))) {
-            BFX_ERROR("Expected ')'");
-            ret = BFX_SYNTAX_ERROR;
-        }
+        bfx_check_blocks(bfx, block_start, true);
+        ret = BFX_SYNTAX_ERROR;
     }
 
     free(input);
@@ -177,34 +173,60 @@ BFX_Error bfx_run_repl(BFX* bfx) {
 /**
  * @brief Checks whether the loops and pbrain procedures in part of a program are closed.
  *
+ * An unmatched ']' is reported, as is an unclosed block if there is no more input to close it.
+ *
  * @param bfx Pointer to the BFX instance.
  * @param start Index of the program to start checking from.
+ * @param at_end Whether the input has ended.
  *
  * @return Returns 1 if more input is needed to close a block, -1 if there is an unmatched ']'
  *         (which further input cannot fix), or 0 otherwise.
  */
-static int bfx_check_blocks(const BFX* bfx, size_t start) {
+static int bfx_check_blocks(const BFX* bfx, size_t start, bool at_end) {
     size_t depth        = 0;
     bool   in_procedure = false;
+    bool   in_string    = false;
+    int    line         = 1;
+    int    line_idx     = 0;
 
-    for (size_t i = start; i < bfx->program_len; i++) {
-        if (bfx->program[i] == '[') {
+    for (size_t i = 0; i < bfx->program_len; i++) {
+        char c = bfx->program[i];
+        line_idx++;
+        if (c == '\n') {
+            line++;
+            line_idx = 0;
+        }
+
+        if (i < start) {
+            continue; // Already checked, only needed for the line number
+        }
+
+        if (in_string) {
+            // Brackets in a Grin print string are not loops
+            in_string = c != ')';
+        } else if (c == '[') {
             depth++;
-        } else if (bfx->program[i] == ']') {
+        } else if (c == ']') {
             if (depth == 0) {
+                fprintf(stderr,
+                        "libbfx: Error (%d,%d): Unmatched closing bracket ']'.\n",
+                        line,
+                        line_idx);
                 return -1;
             }
             depth--;
-        } else if (bfx->program[i] == '(' && bfx->lang == BFX_LANG_grin) {
-            // Brackets in a print string are not loops
-            while (i + 1 < bfx->program_len && bfx->program[i] != ')') {
-                i++;
-            }
-        } else if (bfx->program[i] == '(' && bfx->lang == BFX_LANG_pbrain) {
-            in_procedure = true;
-        } else if (bfx->program[i] == ')') {
+        } else if (c == '(') {
+            in_string    = bfx->lang == BFX_LANG_grin;
+            in_procedure = bfx->lang == BFX_LANG_pbrain;
+        } else if (c == ')') {
             in_procedure = false;
         }
+    }
+
+    if (at_end && depth > 0) {
+        fprintf(stderr, "libbfx: Error (%d,%d): Unmatched opening bracket '['.\n", line, line_idx);
+    } else if (at_end && in_procedure) {
+        BFX_ERROR("Expected ')'");
     }
 
     return depth > 0 || in_procedure;
