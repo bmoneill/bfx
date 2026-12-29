@@ -18,12 +18,13 @@ static int bfx_load_file(BFX*, const char*);
  * @brief Frees the memory allocated for the BFX instance.
  *
  * This function frees the memory allocated for the BFX instance, including the program buffer,
- * tape buffer, and loop buffer. It does not free the BFX instance itself.
+ * tape buffer, loop buffer, and language-specific data. It does not free the BFX instance itself.
  *
  * @param bfx Pointer to the BFX instance.
  */
 void bfx_free(BFX* bfx) {
     if (bfx) {
+        bfx_interpret_free(bfx);
         if (bfx->program) {
             free(bfx->program);
             bfx->program = NULL;
