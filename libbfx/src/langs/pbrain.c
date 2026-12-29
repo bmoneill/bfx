@@ -71,7 +71,7 @@ void bfx_pbrain_free(BFX* bfx) {
 /**
  * @brief Begin procedure definition (pbrain).
  *
- * @param bf Pointer to the interpreter struct
+ * @param bfx Pointer to the interpreter struct
  * @param idx Pointer to the file index struct
  */
 BFX_Error bfx_op_pbrain_start_procedure(BFX* bfx, BFX_FileIndex* idx) {

@@ -1,5 +1,5 @@
 /**
-  * @file bfx.c
+  * @file bfx.h
   * @brief Public definitions for main logic for the brainfuck-like language interpreter/compiler.
   */
 #ifndef BFX_H
