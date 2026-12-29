@@ -50,7 +50,8 @@ Most tape-based single-character instruction languages can be incorporated into
 - [Ruby](https://www.ruby-lang.org/) and the
   [Unity](https://github.com/ThrowTheSwitch/Unity) submodule (only for
   [testing](#testing)).
-- `gcc` (only for [compiling](#compiler-options) programs with `-c`).
+- `gcc`, or the compiler named by `CC` (only for [compiling](#compiler-options)
+  programs with `-c`).
 
 ### Linux / macOS
 
@@ -81,9 +82,9 @@ bfx [options...] [file]
 
 ### Compiler Options
 
-Note that these options require `gcc`, and the `bfx` library and headers must be
-installed where the compiler searches for them (see [Building](#building)).
-Compiled code may be run without the `bfx` library.
+Note that these options require `gcc`, or the compiler named by `CC`, and the
+`bfx` library and headers must be installed where the compiler searches for them
+(see [Building](#building)). Compiled code may be run without the `bfx` library.
 
 - `-c`: Compile the given program to a native binary.
 - `-o output_file`: Specify the output file (default: '`./a.out`')
