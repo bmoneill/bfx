@@ -122,10 +122,11 @@ BFX_Error bfx_op_brainfuck_loop_end(BFX* bfx, BFX_FileIndex* index) {
  * @brief Get character from input or stdin (brainfuck).
  */
 BFX_Error bfx_op_brainfuck_getchar(BFX* bfx, BFX_FileIndex* index) {
-    char c;
+    // An int, so that EOF is distinct from every input byte whether or not char is signed
+    int c;
     if (bfx->flags & BFX_FLAG_SEPARATE_INPUT_AND_SOURCE) {
         if (bfx->input_ptr < bfx->input_len) {
-            c = bfx->program[bfx->input_ptr];
+            c = (unsigned char) bfx->program[bfx->input_ptr];
             bfx->input_ptr++;
         } else {
             c = EOF;
