@@ -10,6 +10,7 @@
 
 #include "bfx.h"
 #include "compile.h"
+#include "interpret.h"
 #include "langs/grin.h"
 
 #include <ctype.h>
@@ -32,8 +33,11 @@
 #define EOF_BEHAVIOR_DECREMENT_S "decrement"
 #define EOF_BEHAVIOR_UNCHANGED_S "unchanged"
 
+#define STDIN_CHUNK_SIZE 4096
+
 static int          get_eof_behavior(const char*);
 static BFX_Language get_language(const char*);
+static int          load_stdin(BFX*);
 static int          parse_int(const char*, int, int*);
 static void         print_usage(const char*);
 static void         print_version(const char*);
@@ -147,6 +151,12 @@ int main(int argc, char* argv[]) {
         return EXIT_FAILURE;
     }
 
+    if (!compile && bfx.flags & BFX_FLAG_REPL && path) {
+        fprintf(stderr, "Error: REPL mode does not accept a path.\n");
+        print_usage(argv[0]);
+        return EXIT_FAILURE;
+    }
+
     // Only Grin reads a precision from lang_data; other languages use it for their own state.
     if (bfx.lang == BFX_LANG_grin && precision >= 0) {
         if (!(bfx.lang_data = malloc(sizeof(int)))) {
@@ -171,14 +181,14 @@ int main(int argc, char* argv[]) {
     }
 
     BFX_Error ret;
-    if (!(bfx.flags & BFX_FLAG_REPL) && path) {
-        ret = bfx_run_file(path, &bfx);
-    } else if ((bfx.flags & BFX_FLAG_REPL) && !path) {
+    if (bfx.flags & BFX_FLAG_REPL) {
         ret = bfx_run_repl(&bfx);
+    } else if (path) {
+        ret = bfx_run_file(path, &bfx);
+    } else if (load_stdin(&bfx)) {
+        ret = BFX_RUNTIME_ERROR;
     } else {
-        fprintf(stderr, "Error: Please provide a path or enable REPL mode.\n");
-        print_usage(argv[0]);
-        return EXIT_FAILURE;
+        ret = bfx_interpret(&bfx);
     }
 
     bfx_free(&bfx);
@@ -213,6 +223,63 @@ static int get_eof_behavior(const char* s) {
         }
     }
     return -1;
+}
+
+/**
+ * @brief Loads source code from standard input.
+ *
+ * Standard input may be a pipe or terminal, so it is read in chunks into a growing buffer until
+ * EOF. In separate input and source mode, everything after the first '!' is used as input.
+ *
+ * @param bfx Pointer to the BFX instance.
+ *
+ * @return Returns 0 on success, or 1 if an error occurs.
+ */
+static int load_stdin(BFX* bfx) {
+    char*  program = NULL;
+    size_t size    = 0;
+    size_t len     = 0;
+    size_t n;
+
+    do {
+        // Keep room for at least one chunk and the NUL terminator
+        if (size - len <= STDIN_CHUNK_SIZE) {
+            size      = size * 2 + STDIN_CHUNK_SIZE + 1;
+            char* tmp = realloc(program, size);
+            if (!tmp) {
+                fprintf(stderr, "Error: Cannot allocate memory for program storage.\n");
+                free(program);
+                return 1;
+            }
+            program = tmp;
+        }
+        n = fread(program + len, 1, STDIN_CHUNK_SIZE, stdin);
+        len += n;
+    } while (n > 0);
+
+    if (ferror(stdin)) {
+        fprintf(stderr, "Error: Cannot read standard input.\n");
+        free(program);
+        return 1;
+    }
+
+    program[len]      = '\0';
+    bfx->program      = program;
+    bfx->program_len  = len;
+    bfx->program_size = len;
+
+    if (bfx->flags & BFX_FLAG_SEPARATE_INPUT_AND_SOURCE) {
+        char* separator = memchr(program, '!', len);
+        if (separator) {
+            *separator       = '\0';
+            bfx->program_len = separator - program;
+            bfx->input_start = bfx->program_len + 1;
+            bfx->input_ptr   = bfx->input_start;
+            bfx->input_len   = len;
+        }
+    }
+
+    return 0;
 }
 
 /**
