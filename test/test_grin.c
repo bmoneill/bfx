@@ -1,5 +1,6 @@
 #include "unity.h"
 
+#include "interpret.h"
 #include "langs/grin.h"
 #include "langs/util.h"
 #include "util.c"
@@ -482,4 +483,106 @@ void test_bfx_op_grin_exit(void) {
     ret    = bfx_grin_run(&bfx);
     TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, ret);
     TEST_ASSERT_EQUAL(BFX_GRIN_RAD, GRIN_DATA->unit);
+}
+
+#define EXECUTE_DEGREES(s, value)                                                                  \
+    INITIALIZE(s);                                                                                 \
+    data.unit          = BFX_GRIN_DEG;                                                             \
+    GRIN_DATA->tape[0] = value;                                                                    \
+    ret                = bfx_grin_run(&bfx);                                                       \
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, ret);
+
+void test_bfx_op_grin_trig_WhereUnitIsDegrees(void) {
+    {
+        EXECUTE_DEGREES("s", 90.0);
+        TEST_ASSERT_FLOAT_WITHIN(0.001, 1.0, GRIN_DATA->tape[0]);
+    }
+    {
+        EXECUTE_DEGREES("c", 180.0);
+        TEST_ASSERT_FLOAT_WITHIN(0.001, -1.0, GRIN_DATA->tape[0]);
+    }
+    {
+        EXECUTE_DEGREES("t", 45.0);
+        TEST_ASSERT_FLOAT_WITHIN(0.001, 1.0, GRIN_DATA->tape[0]);
+    }
+}
+
+void test_bfx_op_grin_inverse_trig_WhereUnitIsDegrees(void) {
+    {
+        EXECUTE_DEGREES("S", 1.0);
+        TEST_ASSERT_FLOAT_WITHIN(0.001, 90.0, GRIN_DATA->tape[0]);
+    }
+    {
+        EXECUTE_DEGREES("C", 0.0);
+        TEST_ASSERT_FLOAT_WITHIN(0.001, 90.0, GRIN_DATA->tape[0]);
+    }
+    {
+        EXECUTE_DEGREES("T", 1.0);
+        TEST_ASSERT_FLOAT_WITHIN(0.001, 45.0, GRIN_DATA->tape[0]);
+    }
+}
+
+void test_bfx_op_grin_mod2_WhereUnitIsDegrees(void) {
+    EXECUTE_DEGREES("2", 5.0);
+    TEST_ASSERT_FLOAT_WITHIN(0.001, 1.0, GRIN_DATA->tape[0]);
+}
+
+void test_bfx_op_grin_getchar_number_WhereInputIsTooLong(void) {
+#ifdef WIN32
+    TEST_IGNORE_MESSAGE(
+        "Test not supported on Windows due to lack of support for redirecting stdin");
+#else
+    char number[101] = { 0 };
+    memset(number, '1', 100);
+
+    INITIALIZE(";");
+    WRITE_TO_STDIN(number);
+    clearerr(stdin);
+    ret = bfx_grin_run(&bfx);
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, ret);
+    // The first 63 digits are kept
+    TEST_ASSERT_TRUE(GRIN_DATA->tape[0] > 1e62 && GRIN_DATA->tape[0] < 2e62);
+#endif
+}
+
+void test_bfx_op_grin_zero_ptr_WhereRegisterIsOutOfRange(void) {
+    INITIALIZE("_");
+    GRIN_DATA->reg = 1e12;
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_grin_run(&bfx));
+
+    bfx.ip         = 0;
+    GRIN_DATA->reg = -5.0;
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_grin_run(&bfx));
+}
+
+void test_bfx_op_grin_jump_WhereRegisterIsHuge(void) {
+    INITIALIZE("j{");
+    GRIN_DATA->reg = 1e300;
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_grin_run(&bfx));
+    TEST_ASSERT_EQUAL(0.0, GRIN_DATA->tape[0]);
+}
+
+void test_bfx_grin_init_WhereTapeSizeIsAboveDefault(void) {
+    initialize("}");
+    bfx.tape      = NULL;
+    bfx.lang      = BFX_LANG_grin;
+    bfx.tape_size = BFX_DEFAULT_TAPE_SIZE + 10000;
+    bfx.tp        = bfx.tape_size - 1;
+
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_interpret(&bfx));
+    TEST_ASSERT_EQUAL(1.0, GRIN_DATA->tape[bfx.tape_size - 1]);
+
+    bfx_interpret_free(&bfx);
+    TEST_ASSERT_NULL(bfx.lang_data);
+}
+
+void test_bfx_interpret_free_WhereLangDataHoldsFlags(void) {
+    initialize("");
+    bfx.lang      = BFX_LANG_grin;
+    bfx.lang_data = calloc(1, sizeof(int));
+    bfx.flags |= BFX_FLAG_LANG_DATA_FLAGS;
+
+    bfx_interpret_free(&bfx);
+    TEST_ASSERT_NULL(bfx.lang_data);
+    TEST_ASSERT_FALSE(bfx.flags & BFX_FLAG_LANG_DATA_FLAGS);
 }

@@ -60,3 +60,68 @@ void test_bfx_op_pbrain_procedures_stack_underflow(void) {
     int ret  = bfx_interpret(&bfx);
     TEST_ASSERT_EQUAL_INT(BFX_STACK_UNDERFLOW_ERROR, ret);
 }
+
+void test_bfx_op_pbrain_procedures_self_recursion(void) {
+    initialize("+(:):");
+    bfx.lang = BFX_LANG_pbrain;
+
+    TEST_ASSERT_EQUAL_INT(BFX_STACK_OVERFLOW_ERROR, bfx_interpret(&bfx));
+}
+
+// Builds a chain of procedures that each call the next one, then calls the first
+static void initialize_call_chain(int depth) {
+    char chain[BUFFER_LENGTH] = { 0 };
+    for (int i = 1; i < depth; i++) {
+        strcat(chain, "+(+:)");
+    }
+    strcat(chain, "+()[-]+:");
+    initialize(chain);
+    bfx.lang = BFX_LANG_pbrain;
+}
+
+void test_bfx_op_pbrain_call_WhereStackIsFull(void) {
+    initialize_call_chain(BFX_PBRAIN_STACK_SIZE);
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_interpret(&bfx));
+}
+
+void test_bfx_op_pbrain_call_WhereStackIsOverflowed(void) {
+    initialize_call_chain(BFX_PBRAIN_STACK_SIZE + 1);
+    TEST_ASSERT_EQUAL_INT(BFX_STACK_OVERFLOW_ERROR, bfx_interpret(&bfx));
+}
+
+void test_bfx_op_pbrain_start_procedure_WhereThereAreTooManyProcedures(void) {
+    char procedures[BUFFER_LENGTH] = { 0 };
+    for (int i = 0; i < BFX_PBRAIN_MAX_PROCEDURES; i++) {
+        strcat(procedures, "()");
+    }
+    initialize(procedures);
+    bfx.lang = BFX_LANG_pbrain;
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_interpret(&bfx));
+
+    strcat(procedures, "()");
+    initialize(procedures);
+    bfx.lang = BFX_LANG_pbrain;
+    TEST_ASSERT_EQUAL_INT(BFX_STACK_OVERFLOW_ERROR, bfx_interpret(&bfx));
+}
+
+void test_bfx_op_pbrain_call_WhereIdentifierIsAbove127(void) {
+    initialize("---(+):");
+    bfx.lang = BFX_LANG_pbrain;
+
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_interpret(&bfx));
+    TEST_ASSERT_EQUAL_INT(254, bfx.tape[0]);
+}
+
+void test_bfx_interpret_WhereProcedureWasDefinedInAPreviousRun(void) {
+    // Like the REPL, append to the program and interpret again
+    initialize("+(+)");
+    bfx.lang = BFX_LANG_pbrain;
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_interpret(&bfx));
+
+    program[bfx.program_len++] = ':';
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_interpret(&bfx));
+    TEST_ASSERT_EQUAL_INT(2, bfx.tape[0]);
+
+    bfx_interpret_free(&bfx);
+    TEST_ASSERT_NULL(bfx.lang_data);
+}

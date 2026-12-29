@@ -1,5 +1,6 @@
 #include "unity.h"
 
+#include "interpret.h"
 #include "langs/brainfork.h"
 #include "util.c"
 
@@ -25,4 +26,43 @@ void test_bfx_op_brainfork_fork(void) {
     TEST_ASSERT_LESS_THAN_INT(5, stdout_buffer[1]);
     TEST_ASSERT_NOT_EQUAL_INT(stdout_buffer[0], stdout_buffer[1]);
 #endif
+}
+
+void test_bfx_op_brainfork_fork_WhereTapePointerIsOverflowed(void) {
+    initialize(">>>>Y");
+    bfx.tape_size = 5;
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_brainfork_init(&bfx));
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_brainfork_run(&bfx));
+    TEST_ASSERT_EQUAL_INT(4, bfx.tp);
+    bfx_brainfork_free(&bfx);
+}
+
+void test_bfx_brainfork_run_WhereRunTwice(void) {
+    initialize("Y");
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_brainfork_init(&bfx));
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_brainfork_run(&bfx));
+    bfx.ip = 0;
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_brainfork_run(&bfx));
+    bfx_brainfork_free(&bfx);
+    TEST_ASSERT_NULL(bfx.lang_data);
+}
+
+void test_bfx_op_brainfork_fork_WhereThereAreTooManyThreads(void) {
+    // 8 forks make 255 threads
+    initialize("YYYYYYYY");
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_brainfork_init(&bfx));
+    TEST_ASSERT_EQUAL_INT(BFX_OUT_OF_MEMORY_ERROR, bfx_brainfork_run(&bfx));
+    bfx_brainfork_free(&bfx);
+}
+
+void test_bfx_interpret_WhereLangDataHoldsFlagsForAnotherLanguage(void) {
+    initialize("Y");
+    bfx.lang      = BFX_LANG_brainfork;
+    bfx.lang_data = calloc(1, sizeof(int));
+    bfx.flags |= BFX_FLAG_LANG_DATA_FLAGS;
+
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_interpret(&bfx));
+    TEST_ASSERT_FALSE(bfx.flags & BFX_FLAG_LANG_DATA_FLAGS);
+    bfx_interpret_free(&bfx);
+    TEST_ASSERT_NULL(bfx.lang_data);
 }
