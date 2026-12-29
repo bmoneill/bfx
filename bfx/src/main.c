@@ -12,7 +12,10 @@
 #include "compile.h"
 #include "langs/grin.h"
 
+#include <ctype.h>
+#include <errno.h>
 #include <getopt.h>
+#include <limits.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -31,6 +34,7 @@
 
 static int          get_eof_behavior(const char*);
 static BFX_Language get_language(const char*);
+static int          parse_int(const char*, int, int*);
 static void         print_usage(const char*);
 static void         print_version(const char*);
 
@@ -42,7 +46,7 @@ int main(int argc, char* argv[]) {
     char* path        = NULL;
     char* output_path = NULL;
     bool  compile     = false;
-    int   precision   = BFX_GRIN_DEFAULT_PRECISION;
+    int   precision   = -1;
 
     memset(&bfx, 0, sizeof(bfx));
     bfx.flags        = 0;
@@ -53,7 +57,7 @@ int main(int argc, char* argv[]) {
     bfx.lang         = BFX_LANG_brainfuck;
 
     int opt;
-    while ((opt = getopt(argc, argv, "cdDe:il:o:Prst:v")) != -1) {
+    while ((opt = getopt(argc, argv, "cdDe:il:o:P:rst:v")) != -1) {
         switch (opt) {
         case 'c':
             compile = true;
@@ -86,9 +90,11 @@ int main(int argc, char* argv[]) {
             bfx.lang = BFX_LANG_pbrain;
             break;
         case 'P':
-            bfx.lang_data             = malloc(sizeof(int));
-            ((int*) bfx.lang_data)[0] = atoi(optarg);
-            bfx.flags |= BFX_FLAG_LANG_DATA_FLAGS;
+            if (parse_int(optarg, 0, &precision)) {
+                fprintf(stderr, "Error: Invalid precision '%s'.\n", optarg);
+                print_usage(argv[0]);
+                return EXIT_FAILURE;
+            }
             break;
         case 'r':
             bfx.flags |= BFX_FLAG_REPL;
@@ -133,6 +139,16 @@ int main(int argc, char* argv[]) {
     if (bfx.lang == BFX_LANG_grin && bfx.flags & BFX_FLAG_SEPARATE_INPUT_AND_SOURCE) {
         fprintf(stderr, "Error: Grin language does not support separate input and source mode.\n");
         return EXIT_FAILURE;
+    }
+
+    // Only Grin reads a precision from lang_data; other languages use it for their own state.
+    if (bfx.lang == BFX_LANG_grin && precision >= 0) {
+        if (!(bfx.lang_data = malloc(sizeof(int)))) {
+            fprintf(stderr, "Error: Cannot allocate memory for precision.\n");
+            return EXIT_FAILURE;
+        }
+        ((int*) bfx.lang_data)[0] = precision;
+        bfx.flags |= BFX_FLAG_LANG_DATA_FLAGS;
     }
 
     /*** Run ****/
@@ -187,6 +203,32 @@ static int get_eof_behavior(const char* s) {
         }
     }
     return -1;
+}
+
+/**
+ * @brief Parses a decimal integer option argument.
+ *
+ * @param s The string to parse.
+ * @param min The smallest accepted value, which must not be negative.
+ * @param value Where to store the parsed value.
+ *
+ * @return Returns 0 on success, or 1 if s is not an integer between min and INT_MAX.
+ */
+static int parse_int(const char* s, int min, int* value) {
+    // strtoul accepts leading whitespace and signs, so require a digit first
+    if (!isdigit((unsigned char) s[0])) {
+        return 1;
+    }
+
+    char* end;
+    errno                = 0;
+    unsigned long parsed = strtoul(s, &end, 10);
+    if (errno || *end != '\0' || parsed < (unsigned long) min || parsed > INT_MAX) {
+        return 1;
+    }
+
+    *value = (int) parsed;
+    return 0;
 }
 
 /**
