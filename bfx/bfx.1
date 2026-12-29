@@ -9,6 +9,12 @@ bfx \- interpreter, compiler, and REPL for brainfuck\-like languages
 .B bfx
 runs, compiles, or interactively evaluates programs written in brainfuck and
 related tape\-based esoteric programming languages.
+.PP
+If no
+.I file
+is given and
+.B \-r
+is not used, source code is read from standard input until end of file.
 .SH OPTIONS
 .SS General interpreter options
 .TP
@@ -31,10 +37,13 @@ Specify the language to use (default: brainfuck). See
 .BR LANGUAGES .
 .TP
 .B \-r
-Run in interactive REPL mode (Weave is not supported here).
+Run in interactive REPL mode (Weave is not supported here). It is an error to
+give a
+.I file
+with this option.
 .TP
 .BI \-t " tape_size"
-Specify the size of the tape, at least 1 (default: 30000).
+Specify the size of the tape. Must be at least 1 (default: 30000).
 .SS Compiler options
 The
 .B bfx
@@ -52,11 +61,12 @@ Specify the output file (default:
 .B \-D
 Default to degrees instead of radians (Grin).
 .TP
-.B \-h
-Print a help message and exit.
+.BR \-h ", " \-\-help
+Print usage information to standard output and exit.
 .TP
 .BI \-P " precision"
-Specify the number of decimal places to print (Grin). Default is 4.
+Specify the number of decimal places to print (Grin). Must be 0 or greater.
+Default is 4. Ignored for other languages.
 .TP
 .B \-v
 Print version information and exit.
@@ -80,13 +90,21 @@ brainfuck with procedures.
 brainfuck with multiple threads and a shared tape.
 .SH EXIT STATUS
 .B bfx
-exits with status 0 on success and a non\-zero status if an error occurs.
+exits with status 0 on success and 1 if an error occurs.
 .SH EXAMPLES
 Run a program:
 .PP
 .RS
 .nf
 bfx hello.b
+.fi
+.RE
+.PP
+Run a program read from standard input:
+.PP
+.RS
+.nf
+echo '++++++++[>++++++++<\-]>+.' | bfx
 .fi
 .RE
 .PP
