@@ -50,6 +50,9 @@ cmake --build build
 sudo cmake --install build
 ```
 
+On Linux, run `sudo ldconfig` after installing so that other programs can find
+`libbfx`.
+
 ## Usage
 
 ```shell
