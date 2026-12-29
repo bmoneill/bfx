@@ -17,9 +17,11 @@
  */
 BFX_Error bfx_pbrain_init(BFX* bfx) {
     if (!bfx->lang_data) {
-        bfx->lang_data       = calloc(1, sizeof(BFX_PBrainData));
-        BFX_PBrainData* data = (BFX_PBrainData*) bfx->lang_data;
-        data->procedures_len = 0;
+        bfx->lang_data = calloc(1, sizeof(BFX_PBrainData));
+        if (!bfx->lang_data) {
+            BFX_ERROR("Cannot allocate memory for procedure data.");
+            return BFX_OUT_OF_MEMORY_ERROR;
+        }
     }
     return bfx_build_loops(bfx);
 }
@@ -28,7 +30,7 @@ BFX_Error bfx_pbrain_init(BFX* bfx) {
  * @brief Run the P-Brain interpreter
  *
  * This function initializes and runs the P-Brain interpreter.
- * It frees all language-specific data.
+ * Procedure definitions are kept until bfx_pbrain_free() is called.
  *
  * @param bfx Pointer to the interpreter struct
  */
@@ -49,22 +51,37 @@ BFX_Error bfx_pbrain_run(BFX* bfx) {
 
     int ret = bfx_parse_ops(bfx, ops);
 
-    // Free language-specific data
+    // Calls do not carry over to the next run
     BFX_PBrainData* data = (BFX_PBrainData*) bfx->lang_data;
-    free(data);
+    data->stack_top      = 0;
 
     return ret;
 }
 
 /**
+ * @brief Release the P-Brain language data
+ *
+ * @param bfx Pointer to the interpreter struct
+ */
+void bfx_pbrain_free(BFX* bfx) {
+    free(bfx->lang_data);
+    bfx->lang_data = NULL;
+}
+
+/**
  * @brief Begin procedure definition (pbrain).
  *
- * @param bf Pointer to the interpreter struct
+ * @param bfx Pointer to the interpreter struct
  * @param idx Pointer to the file index struct
  */
 BFX_Error bfx_op_pbrain_start_procedure(BFX* bfx, BFX_FileIndex* idx) {
     size_t          i;
-    BFX_PBrainData* data                              = (BFX_PBrainData*) bfx->lang_data;
+    BFX_PBrainData* data = (BFX_PBrainData*) bfx->lang_data;
+
+    if (data->procedures_len >= BFX_PBRAIN_MAX_PROCEDURES) {
+        BFX_ERROR("Too many procedures.");
+        return BFX_STACK_OVERFLOW_ERROR;
+    }
 
     data->procedures[data->procedures_len].start_idx  = bfx->ip;
     data->procedures[data->procedures_len].identifier = bfx->tape[bfx->tp];
@@ -87,13 +104,12 @@ BFX_Error bfx_op_pbrain_call(BFX* bfx, BFX_FileIndex* index) {
     BFX_PBrainData* data = (BFX_PBrainData*) bfx->lang_data;
     for (size_t i = 0; i < data->procedures_len; i++) {
         if (data->procedures[i].identifier == bfx->tape[bfx->tp]) {
-            data->stack_top++;
-            if (data->stack_top > BFX_PBRAIN_STACK_SIZE) {
+            if (data->stack_top >= BFX_PBRAIN_STACK_SIZE) {
                 BFX_ERROR("Stack overflow.");
                 return BFX_STACK_OVERFLOW_ERROR;
             }
-            data->stack[data->stack_top] = bfx->ip;
-            bfx->ip                      = data->procedures[i].start_idx;
+            data->stack[data->stack_top++] = bfx->ip;
+            bfx->ip                        = data->procedures[i].start_idx;
             return BFX_SUCCESS;
         }
     }
@@ -107,8 +123,7 @@ BFX_Error bfx_op_pbrain_call(BFX* bfx, BFX_FileIndex* index) {
 BFX_Error bfx_op_pbrain_ret(BFX* bfx, BFX_FileIndex* index) {
     BFX_PBrainData* data = (BFX_PBrainData*) bfx->lang_data;
     if (data->stack_top > 0) {
-        bfx->ip = data->stack[data->stack_top];
-        data->stack_top--;
+        bfx->ip = data->stack[--data->stack_top];
         return BFX_SUCCESS;
     }
     BFX_ERROR("Stack underflow.");

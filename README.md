@@ -6,14 +6,14 @@
     <a href="https://github.com/bmoneill/bfx/actions/workflows/ci-windows.yml"><img src="https://github.com/bmoneill/bfx/actions/workflows/ci-windows.yml/badge.svg?branch=main" alt="Windows CI status" /></a>
     <a href="https://bmoneill.github.io/bfx"><img src="https://github.com/bmoneill/bfx/actions/workflows/doxygen.yml/badge.svg?branch=main" alt="Doxygen status" /></a>
     <a href="https://github.com/bmoneill/bfx/actions/workflows/clang-format.yml"><img src="https://github.com/bmoneill/bfx/actions/workflows/clang-format.yml/badge.svg?branch=main" alt="clang-format status" /></a>
-    <a href="https://github.com/bmoneill/bfx/actions/workflows/doxygen.yml"><img src="https://github.com/bmoneill/bfx/actions/workflows/doxygen.yml/badge.svg?branch=main" alt="Doxygen status" /></a>
-    <a href="https://oneill.sh/coverage/bfx"><img src="https://oneill.sh/coverage/bfx" alt="Coverage" /></a>
 </div>
 
 ## Table of Contents
 
 - [Overview](#overview)
 - [Building](#building)
+  - [Requirements](#requirements)
+  - [Linux / macOS](#linux--macos)
 - [Usage](#usage)
   - [General Interpreter Options](#general-interpreter-options)
   - [Compiler options](#compiler-options)
@@ -38,13 +38,26 @@ programming languages:
 - [Weave](https://esolangs.org/wiki/Weave)
 
 Most tape-based single-character instruction languages can be incorporated into
-`libbfx` with relative ease (see [Extending](#Extending)).
+`libbfx` with relative ease (see [Extending](#extending)).
 
 ## Building
+
+### Requirements
+
+- [CMake](https://cmake.org/) 3.31.6 or newer (note that some distributions ship
+  an older version; Ubuntu 24.04, for example, has 3.28.3).
+- A C99 compiler with POSIX threads, such as GCC or Clang.
+- [Ruby](https://www.ruby-lang.org/) and the
+  [Unity](https://github.com/ThrowTheSwitch/Unity) submodule (only for
+  [testing](#testing)).
+- `gcc`, or the compiler named by `CC` (only for [compiling](#compiler-options)
+  programs with `-c`).
 
 ### Linux / macOS
 
 ```shell
+git clone --recursive https://github.com/bmoneill/bfx.git
+cd bfx
 cmake -S . -B build
 cmake --build build
 sudo cmake --install build
@@ -72,15 +85,21 @@ bfx [options...] [file]
 
 ### Compiler Options
 
-Note that the `bfx` library must be installed to your `PATH` in order to use
-these options. Compiled code may be run without the `bfx` library.
+Note that these options require `gcc`, or the compiler named by `CC`, and the
+`bfx` library and headers must be installed where the compiler searches for them
+(see [Building](#building)). Compiled code may be run without the `bfx` library.
 
 - `-c`: Compile the given program to a native binary.
 - `-o output_file`: Specify the output file (default: '`./a.out`')
 
+The C compiler is `gcc`, or the one named by the `CC` environment variable. If
+set, `CFLAGS` replaces the default compile flags, and `LDFLAGS` is added when
+linking.
+
 ### Other Options
 
 - `-D`: Default to degrees instead of radians (Grin).
+- `-h`, `--help`: Print usage information.
 - `-P precision`: Specify the number of decimal places to print (Grin). Default
   is 4.
 - `-v`: Print version information.
@@ -105,6 +124,9 @@ cmake --build build
 ctest --test-dir build
 ```
 
+If you cloned the repository without `--recursive`, fetch the Unity submodule
+first with `git submodule update --init`.
+
 ## Extending
 
 It is possible to add support for new languages pretty easily by following these
@@ -114,10 +136,12 @@ steps:
 2. Implement the language using the conventional init and run functions and
    operations array (see [libbfx/src/langs/brainfuck.c](libbfx/src/langs/brainfuck.c)
    and [libbfx/src/langs/brainfuck.h](libbfx/src/langs/brainfuck.h)).
-3. Add the source file to [libbfx/CMakeLists.txt](libbfx/CMakeLists.txt).
-4. Add the language to the `BFX_Languages` enum in [libbfx/src/bfx.h](libbfx/src/bfx.h).
-5. Add a `BFX_LANG(NAME)` macro to the list in [libbfx/src/interpret.c](libbfx/src/interpret.c).
-6. Update `get_language()` in [bfx/src/main.c](bfx/src/main.c).
+3. Add the source and header files to [libbfx/CMakeLists.txt](libbfx/CMakeLists.txt).
+4. Add `BFX_LANG_name` to the `BFX_Language` enum in [libbfx/src/bfx.h](libbfx/src/bfx.h).
+5. Include the header and add a `BFX_LANG(name)` macro to the list in
+   [libbfx/src/interpret.c](libbfx/src/interpret.c).
+6. Update `get_language()` in [bfx/src/main.c](bfx/src/main.c): add the language's
+   name to the `langs` array, and increase the array size and loop bound to match.
 
 ## Screenshots
 

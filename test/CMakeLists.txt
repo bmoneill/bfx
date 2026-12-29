@@ -27,6 +27,19 @@ add_bfx_test(bfx)
 add_bfx_test(compile)
 add_bfx_test(util)
 
+# The compile test builds real programs, so it needs the headers laid out as they are installed
+file(GLOB bfx_headers ${CMAKE_SOURCE_DIR}/libbfx/src/*.h)
+foreach(header IN LISTS bfx_headers)
+  get_filename_component(header_name ${header} NAME)
+  configure_file(${header} ${CMAKE_CURRENT_BINARY_DIR}/include/bfx/${header_name} COPYONLY)
+endforeach()
+target_compile_definitions(compile_tests PRIVATE
+    BFX_TEST_INCLUDE_DIR="${CMAKE_CURRENT_BINARY_DIR}/include"
+    BFX_TEST_LIBRARY_DIR="$<TARGET_FILE_DIR:bfx_static>")
+if(CMAKE_C_FLAGS MATCHES "-fsanitize=[^ ]+")
+  target_compile_definitions(compile_tests PRIVATE BFX_TEST_SANITIZE_FLAG="${CMAKE_MATCH_0}")
+endif()
+
 add_bfx_test(brainfork)
 add_bfx_test(brainfuck)
 add_bfx_test(grin)

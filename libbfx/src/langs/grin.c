@@ -11,10 +11,16 @@
 #include "util.h"
 
 #include <ctype.h>
+#include <limits.h>
 #include <math.h>
 
-#define BFX_GRIN_DATA  ((BFX_GrinData*) bfx->lang_data)
-#define BFX_CONVERT(a) ((BFX_GRIN_DATA->unit == BFX_GRIN_DEG) ? (a * M_PI / 180.0) : a)
+#define BFX_GRIN_DATA ((BFX_GrinData*) bfx->lang_data)
+// Convert an angle argument from the current unit to radians
+#define BFX_TO_RADIANS(a) ((BFX_GRIN_DATA->unit == BFX_GRIN_DEG) ? ((a) / 180.0 * M_PI) : (a))
+// Convert an angle result from radians to the current unit
+#define BFX_FROM_RADIANS(a) ((BFX_GRIN_DATA->unit == BFX_GRIN_DEG) ? ((a) / M_PI * 180.0) : (a))
+
+static BFX_Error bfx_grin_build_loops(BFX*);
 
 /**
  * @brief Initialize the Grin interpreter
@@ -35,15 +41,26 @@ BFX_Error bfx_grin_init(BFX* bfx) {
         bfx->flags &= ~BFX_FLAG_LANG_DATA_FLAGS;
     }
 
-    if (!bfx->lang_data) {
-        bfx->lang_data     = calloc(1, sizeof(BFX_GrinData));
-        BFX_GrinData* data = (BFX_GrinData*) bfx->lang_data;
-        data->unit         = bfx->flags & BFX_FLAG_DEGREES ? BFX_GRIN_DEG : BFX_GRIN_RAD;
-        data->precision    = precision;
+    if (!bfx->tape_size) {
+        bfx->tape_size = BFX_DEFAULT_TAPE_SIZE;
     }
 
-    bfx_build_loops(bfx);
-    return BFX_SUCCESS;
+    if (!bfx->lang_data) {
+        BFX_GrinData* data = calloc(1, sizeof(BFX_GrinData));
+        if (data) {
+            data->tape = calloc(bfx->tape_size, sizeof(double));
+        }
+        if (!data || !data->tape) {
+            BFX_ERROR("Cannot allocate memory for the tape.");
+            free(data);
+            return BFX_OUT_OF_MEMORY_ERROR;
+        }
+        data->unit      = bfx->flags & BFX_FLAG_DEGREES ? BFX_GRIN_DEG : BFX_GRIN_RAD;
+        data->precision = precision;
+        bfx->lang_data  = data;
+    }
+
+    return bfx_grin_build_loops(bfx);
 }
 
 /**
@@ -105,6 +122,56 @@ BFX_Error bfx_grin_run(BFX* bfx) {
                                                     ['`']  = bfx_op_grin_exit };
 
     return bfx_parse_ops(bfx, ops);
+}
+
+/**
+ * @brief Release the Grin language data
+ *
+ * @param bfx Pointer to the interpreter struct
+ */
+void bfx_grin_free(BFX* bfx) {
+    if (bfx->lang_data) {
+        free(BFX_GRIN_DATA->tape);
+        free(bfx->lang_data);
+        bfx->lang_data = NULL;
+    }
+}
+
+/**
+ * @brief Build the loop structure, ignoring brackets inside print strings (Grin)
+ *
+ * The text between '(' and ')' is only printed, so its brackets are not loops.
+ *
+ * @param bfx Pointer to the interpreter struct
+ * @return Error code
+ */
+static BFX_Error bfx_grin_build_loops(BFX* bfx) {
+    char* source = bfx->program;
+    char* masked = malloc(bfx->program_len + 1);
+    if (!masked) {
+        BFX_ERROR("Cannot allocate memory for loop storage.");
+        return BFX_OUT_OF_MEMORY_ERROR;
+    }
+
+    bool in_string = false;
+    for (size_t i = 0; i < bfx->program_len; i++) {
+        char c = source[i];
+        if (in_string && (c == '[' || c == ']')) {
+            c = ' ';
+        } else if (c == '(') {
+            in_string = true;
+        } else if (c == ')' || (c == '\n' && BFX_IN_REPL_MODE(*bfx))) {
+            // In the REPL, an unterminated string ends with the line it was entered on
+            in_string = false;
+        }
+        masked[i] = c;
+    }
+
+    bfx->program  = masked;
+    BFX_Error ret = bfx_build_loops(bfx);
+    bfx->program  = source;
+    free(masked);
+    return ret;
 }
 
 /**
@@ -197,16 +264,27 @@ BFX_Error bfx_op_grin_getchar_ascii(BFX* bfx, BFX_FileIndex* index) {
 BFX_Error bfx_op_grin_getchar_number(BFX* bfx, BFX_FileIndex* index) {
     char s[64];
     int  c, i = 0;
+    bool truncated = false;
     while ((c = fgetc(stdin)) != EOF) {
-        if (isdigit(c) || c == '.') {
+        if (!isdigit(c) && c != '.') {
+            break;
+        }
+        if (i < (int) sizeof(s) - 1) {
             s[i++] = c;
         } else {
-            break;
+            truncated = true;
         }
     }
 
+    if (truncated) {
+        fprintf(stderr,
+                "Warning (%d,%d): Number input too long. Extra characters ignored.\n",
+                index->line,
+                index->line_idx);
+    }
+
     if (i > 0) {
-        s[i + 1]                     = '\0';
+        s[i]                         = '\0';
         BFX_GRIN_DATA->tape[bfx->tp] = atof(s);
     }
     return BFX_SUCCESS;
@@ -306,7 +384,19 @@ BFX_Error bfx_op_grin_zero(BFX* bfx, BFX_FileIndex* index) {
  * @brief Zero cell at register value (Grin)
  */
 BFX_Error bfx_op_grin_zero_ptr(BFX* bfx, BFX_FileIndex* index) {
-    BFX_GRIN_DATA->tape[(int) BFX_GRIN_DATA->reg] = 0;
+    double reg  = BFX_GRIN_DATA->reg;
+    size_t cell = (reg > -1.0 && reg < (double) bfx->tape_size) ? (size_t) reg : bfx->tape_size;
+
+    // Checked again as an integer, since NaN is unreliable to test under -ffast-math
+    if (cell >= bfx->tape_size) {
+        fprintf(stderr,
+                "Warning (%d,%d): Register is outside the tape. No cell was zeroed.\n",
+                index->line,
+                index->line_idx);
+        return BFX_SUCCESS;
+    }
+
+    BFX_GRIN_DATA->tape[cell] = 0;
     return BFX_SUCCESS;
 }
 
@@ -394,7 +484,7 @@ BFX_Error bfx_op_grin_newline(BFX* bfx, BFX_FileIndex* index) {
  * @brief Sine of current cell value (Grin)
  */
 BFX_Error bfx_op_grin_sin(BFX* bfx, BFX_FileIndex* index) {
-    BFX_GRIN_DATA->tape[bfx->tp] = BFX_CONVERT(sin(BFX_GRIN_DATA->tape[bfx->tp]));
+    BFX_GRIN_DATA->tape[bfx->tp] = sin(BFX_TO_RADIANS(BFX_GRIN_DATA->tape[bfx->tp]));
     return BFX_SUCCESS;
 }
 
@@ -402,7 +492,7 @@ BFX_Error bfx_op_grin_sin(BFX* bfx, BFX_FileIndex* index) {
  * @brief Cosine of current cell value (Grin)
  */
 BFX_Error bfx_op_grin_cos(BFX* bfx, BFX_FileIndex* index) {
-    BFX_GRIN_DATA->tape[bfx->tp] = BFX_CONVERT(cos(BFX_GRIN_DATA->tape[bfx->tp]));
+    BFX_GRIN_DATA->tape[bfx->tp] = cos(BFX_TO_RADIANS(BFX_GRIN_DATA->tape[bfx->tp]));
     return BFX_SUCCESS;
 }
 
@@ -410,7 +500,7 @@ BFX_Error bfx_op_grin_cos(BFX* bfx, BFX_FileIndex* index) {
  * @brief Tangent of current cell value (Grin)
  */
 BFX_Error bfx_op_grin_tan(BFX* bfx, BFX_FileIndex* index) {
-    BFX_GRIN_DATA->tape[bfx->tp] = BFX_CONVERT(tan(BFX_GRIN_DATA->tape[bfx->tp]));
+    BFX_GRIN_DATA->tape[bfx->tp] = tan(BFX_TO_RADIANS(BFX_GRIN_DATA->tape[bfx->tp]));
     return BFX_SUCCESS;
 }
 
@@ -418,7 +508,7 @@ BFX_Error bfx_op_grin_tan(BFX* bfx, BFX_FileIndex* index) {
  * @brief Arcsine of current cell value (Grin)
  */
 BFX_Error bfx_op_grin_arcsin(BFX* bfx, BFX_FileIndex* index) {
-    BFX_GRIN_DATA->tape[bfx->tp] = BFX_CONVERT(asin(BFX_GRIN_DATA->tape[bfx->tp]));
+    BFX_GRIN_DATA->tape[bfx->tp] = BFX_FROM_RADIANS(asin(BFX_GRIN_DATA->tape[bfx->tp]));
     return BFX_SUCCESS;
 }
 
@@ -426,7 +516,7 @@ BFX_Error bfx_op_grin_arcsin(BFX* bfx, BFX_FileIndex* index) {
  * @brief Arccosine of current cell value (Grin)
  */
 BFX_Error bfx_op_grin_arccos(BFX* bfx, BFX_FileIndex* index) {
-    BFX_GRIN_DATA->tape[bfx->tp] = BFX_CONVERT(acos(BFX_GRIN_DATA->tape[bfx->tp]));
+    BFX_GRIN_DATA->tape[bfx->tp] = BFX_FROM_RADIANS(acos(BFX_GRIN_DATA->tape[bfx->tp]));
     return BFX_SUCCESS;
 }
 
@@ -434,7 +524,7 @@ BFX_Error bfx_op_grin_arccos(BFX* bfx, BFX_FileIndex* index) {
  * @brief Arctangent of current cell value (Grin)
  */
 BFX_Error bfx_op_grin_arctan(BFX* bfx, BFX_FileIndex* index) {
-    BFX_GRIN_DATA->tape[bfx->tp] = atan(BFX_GRIN_DATA->tape[bfx->tp]);
+    BFX_GRIN_DATA->tape[bfx->tp] = BFX_FROM_RADIANS(atan(BFX_GRIN_DATA->tape[bfx->tp]));
     return BFX_SUCCESS;
 }
 
@@ -450,7 +540,7 @@ BFX_Error bfx_op_grin_inv(BFX* bfx, BFX_FileIndex* index) {
  * @brief Modulo of current cell value by 2 (Grin)
  */
 BFX_Error bfx_op_grin_mod2(BFX* bfx, BFX_FileIndex* index) {
-    BFX_GRIN_DATA->tape[bfx->tp] = BFX_CONVERT(fmod(BFX_GRIN_DATA->tape[bfx->tp], 2));
+    BFX_GRIN_DATA->tape[bfx->tp] = fmod(BFX_GRIN_DATA->tape[bfx->tp], 2);
     return BFX_SUCCESS;
 }
 
@@ -506,7 +596,10 @@ BFX_Error bfx_op_grin_log(BFX* bfx, BFX_FileIndex* index) {
  * @brief Jump n instructions, n=register value (Grin)
  */
 BFX_Error bfx_op_grin_jump(BFX* bfx, BFX_FileIndex* index) {
-    if (BFX_GRIN_DATA->reg > 0) {
+    if (BFX_GRIN_DATA->reg >= INT_MAX - bfx->ip) {
+        // Too far to fit in the instruction pointer: jump to the end of the program
+        bfx->ip = bfx->program_len;
+    } else if (BFX_GRIN_DATA->reg > 0) {
         bfx->ip += BFX_GRIN_DATA->reg;
     }
     return BFX_SUCCESS;

@@ -27,9 +27,9 @@
  * @brief Structure to represent a procedure in the pbrain language.
  */
 typedef struct {
-    char   identifier; //!< Identifier of the procedure
-    size_t start_idx; //!< Start index of the procedure
-    size_t end_idx; //!< End index of the procedure
+    uint8_t identifier; //!< Identifier of the procedure
+    size_t  start_idx; //!< Start index of the procedure
+    size_t  end_idx; //!< End index of the procedure
 } BFX_PBrainProcedure;
 
 /**
@@ -46,6 +46,7 @@ typedef struct {
 
 BFX_Error bfx_pbrain_init(BFX*);
 BFX_Error bfx_pbrain_run(BFX*);
+void      bfx_pbrain_free(BFX*);
 
 /* ops */
 BFX_Error bfx_op_pbrain_start_procedure(BFX*, BFX_FileIndex*);
