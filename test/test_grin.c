@@ -7,12 +7,15 @@
 #define GRIN_DATA ((BFX_GrinData*) bfx.lang_data)
 
 BFX_GrinData data;
+double       grin_tape[BFX_DEFAULT_TAPE_SIZE];
 int          ret;
 
 #define INITIALIZE(s)                                                                              \
     bfx.tape = NULL;                                                                               \
     initialize(s);                                                                                 \
     memset(&data, 0, sizeof(BFX_GrinData));                                                        \
+    memset(grin_tape, 0, sizeof(grin_tape));                                                       \
+    data.tape      = grin_tape;                                                                    \
     bfx.lang       = BFX_LANG_grin;                                                                \
     bfx.lang_data  = (BFX_GrinData*) &data;                                                        \
     data.unit      = BFX_GRIN_RAD;                                                                 \

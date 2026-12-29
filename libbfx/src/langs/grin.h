@@ -23,7 +23,7 @@ typedef struct {
     BFX_GrinUnit unit; //!< Unit of measurement.
     double       reg; //!< Register value.
     int          precision; //!< Number of decimal places to print.
-    double       tape[BFX_DEFAULT_TAPE_SIZE]; //!< Tape memory.
+    double*      tape; //!< Tape memory (BFX tape_size cells).
 } BFX_GrinData;
 
 #ifndef BFX_GRIN_DEFAULT_PRECISION
@@ -35,6 +35,7 @@ typedef struct {
 
 BFX_Error bfx_grin_init(BFX*);
 BFX_Error bfx_grin_run(BFX*);
+void      bfx_grin_free(BFX*);
 
 /* ops */
 BFX_Error bfx_op_grin_inc_t(BFX*, BFX_FileIndex*);
