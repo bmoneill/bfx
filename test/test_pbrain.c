@@ -125,3 +125,18 @@ void test_bfx_interpret_WhereProcedureWasDefinedInAPreviousRun(void) {
     bfx_interpret_free(&bfx);
     TEST_ASSERT_NULL(bfx.lang_data);
 }
+
+void test_bfx_op_pbrain_call_WhereAPreviousRunOverflowed(void) {
+    // Procedure 1 recurses forever and procedure 2 increments the cell
+    initialize("+(:)+(+)-:");
+    bfx.lang = BFX_LANG_pbrain;
+    TEST_ASSERT_EQUAL_INT(BFX_STACK_OVERFLOW_ERROR, bfx_interpret(&bfx));
+
+    // Like a REPL that carries on: skip the failed input, then call procedure 2
+    bfx.ip = bfx.program_len;
+    strcat(program, "+:");
+    bfx.program_len += 2;
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_interpret(&bfx));
+    TEST_ASSERT_EQUAL_INT(3, bfx.tape[0]);
+    bfx_interpret_free(&bfx);
+}
