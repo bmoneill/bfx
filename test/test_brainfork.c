@@ -47,9 +47,9 @@ void test_bfx_brainfork_run_WhereRunTwice(void) {
     TEST_ASSERT_NULL(bfx.lang_data);
 }
 
-void test_bfx_op_brainfork_fork_WhereThereAreTooManyThreads(void) {
-    // 8 forks make 255 threads
-    initialize("YYYYYYYY");
+void test_bfx_op_brainfork_fork_WhereAChildThreadHasTooManyForks(void) {
+    // Only the child enters the loop, so only child threads can reach the limit
+    initialize("Y[+Y+]");
     TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_brainfork_init(&bfx));
     TEST_ASSERT_EQUAL_INT(BFX_OUT_OF_MEMORY_ERROR, bfx_brainfork_run(&bfx));
     bfx_brainfork_free(&bfx);
