@@ -96,3 +96,42 @@ void test_bfx_run_repl(void) {
     TEST_ASSERT_EQUAL_STRING("> HELLO\n> ", stdout_buffer);
 #endif
 }
+
+void test_bfx_run_file_WherePathIsDirectory(void) {
+    TEST_ASSERT_EQUAL_INT(BFX_RUNTIME_ERROR, bfx_run_file(".", &bfx));
+    TEST_ASSERT_NULL(bfx.program);
+}
+
+void test_bfx_run_file_WhereFileIsLargerThanInitialBuffer(void) {
+    FILE* f = fopen("long.b", "w");
+    TEST_ASSERT_NOT_NULL(f);
+    for (int i = 0; i < 10000; i++) {
+        fputc('+', f);
+    }
+    fclose(f);
+
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_init(&bfx));
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_run_file("long.b", &bfx));
+    TEST_ASSERT_EQUAL_INT(10000, bfx.program_len);
+    TEST_ASSERT_EQUAL_INT(10000 % 256, bfx.tape[0]);
+
+    bfx_free(&bfx);
+    remove("long.b");
+}
+
+void test_bfx_run_file_WherePathIsPipe(void) {
+#ifdef WIN32
+    TEST_IGNORE_MESSAGE(
+        "Test not supported on Windows due to lack of support for redirecting stdin");
+#else
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_init(&bfx));
+    WRITE_TO_STDIN("++++++++[>++++++++<-]>+.");
+    REDIRECT_STDOUT;
+    BFX_Error ret = bfx_run_file("/dev/stdin", &bfx);
+    RESTORE_STDOUT;
+
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, ret);
+    TEST_ASSERT_EQUAL_STRING("A", stdout_buffer);
+    bfx_free(&bfx);
+#endif
+}
