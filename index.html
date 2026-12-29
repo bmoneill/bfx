@@ -95,11 +95,15 @@ $(document).ready(function(){initNavTree('index.html',''); initResizable(); });
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md_README"></a> </p><div align="center"> <h1><b>bfx</b></h1>
 </div><div align="center"> <h4>An extensible interpreter, compiler, and REPL for brainfuck-like languages</h4>
-</div><div align="center"> <a href="https://github.com/bmoneill/bfx/actions/workflows/ci-linux.yml"><img src="https://github.com/bmoneill/bfx/actions/workflows/ci-linux.yml/badge.svg?branch=main" alt="Linux CI status" style="pointer-events: none;" class="inline"/></a> <a href="https://github.com/bmoneill/bfx/actions/workflows/ci-macos.yml"><img src="https://github.com/bmoneill/bfx/actions/workflows/ci-macos.yml/badge.svg?branch=main" alt="macOS CI status" style="pointer-events: none;" class="inline"/></a> <a href="https://github.com/bmoneill/bfx/actions/workflows/ci-windows.yml"><img src="https://github.com/bmoneill/bfx/actions/workflows/ci-windows.yml/badge.svg?branch=main" alt="Windows CI status" style="pointer-events: none;" class="inline"/></a> <a href="https://bmoneill.github.io/bfx"><img src="https://github.com/bmoneill/bfx/actions/workflows/doxygen.yml/badge.svg?branch=main" alt="Doxygen status" style="pointer-events: none;" class="inline"/></a> <a href="https://github.com/bmoneill/bfx/actions/workflows/clang-format.yml"><img src="https://github.com/bmoneill/bfx/actions/workflows/clang-format.yml/badge.svg?branch=main" alt="clang-format status" style="pointer-events: none;" class="inline"/></a> <a href="https://github.com/bmoneill/bfx/actions/workflows/doxygen.yml"><img src="https://github.com/bmoneill/bfx/actions/workflows/doxygen.yml/badge.svg?branch=main" alt="Doxygen status" style="pointer-events: none;" class="inline"/></a> <a href="https://oneill.sh/coverage/bfx"><img src="https://oneill.sh/coverage/bfx" alt="Coverage" class="inline"/></a> </div><h2><a class="anchor" id="autotoc_md0"></a>
+</div><div align="center"> <a href="https://github.com/bmoneill/bfx/actions/workflows/ci-linux.yml"><img src="https://github.com/bmoneill/bfx/actions/workflows/ci-linux.yml/badge.svg?branch=main" alt="Linux CI status" style="pointer-events: none;" class="inline"/></a> <a href="https://github.com/bmoneill/bfx/actions/workflows/ci-macos.yml"><img src="https://github.com/bmoneill/bfx/actions/workflows/ci-macos.yml/badge.svg?branch=main" alt="macOS CI status" style="pointer-events: none;" class="inline"/></a> <a href="https://github.com/bmoneill/bfx/actions/workflows/ci-windows.yml"><img src="https://github.com/bmoneill/bfx/actions/workflows/ci-windows.yml/badge.svg?branch=main" alt="Windows CI status" style="pointer-events: none;" class="inline"/></a> <a href="https://bmoneill.github.io/bfx"><img src="https://github.com/bmoneill/bfx/actions/workflows/doxygen.yml/badge.svg?branch=main" alt="Doxygen status" style="pointer-events: none;" class="inline"/></a> <a href="https://github.com/bmoneill/bfx/actions/workflows/clang-format.yml"><img src="https://github.com/bmoneill/bfx/actions/workflows/clang-format.yml/badge.svg?branch=main" alt="clang-format status" style="pointer-events: none;" class="inline"/></a> </div><h2><a class="anchor" id="autotoc_md0"></a>
 Table of Contents</h2>
 <ul>
 <li>Overview</li>
-<li>Building</li>
+<li>Building<ul>
+<li>Requirements</li>
+<li>Linux / macOS</li>
+</ul>
+</li>
 <li>Usage<ul>
 <li>General Interpreter Options</li>
 <li>Compiler options</li>
@@ -128,14 +132,24 @@ Overview</h2>
 <h2><a class="anchor" id="autotoc_md2"></a>
 Building</h2>
 <h3><a class="anchor" id="autotoc_md3"></a>
+Requirements</h3>
+<ul>
+<li><a href="https://cmake.org/">CMake</a> 3.31.6 or newer (note that some distributions ship an older version; Ubuntu 24.04, for example, has 3.28.3).</li>
+<li>A C99 compiler with POSIX threads, such as GCC or Clang.</li>
+<li><a href="https://www.ruby-lang.org/">Ruby</a> and the <a href="https://github.com/ThrowTheSwitch/Unity">Unity</a> submodule (only for testing).</li>
+<li><code>gcc</code>, or the compiler named by <code>CC</code> (only for compiling programs with <code>-c</code>).</li>
+</ul>
+<h3><a class="anchor" id="autotoc_md4"></a>
 Linux / macOS</h3>
-<div class="fragment"><div class="line">cmake -S . -B build</div>
+<div class="fragment"><div class="line">git clone --recursive https://github.com/bmoneill/bfx.git</div>
+<div class="line">cd bfx</div>
+<div class="line">cmake -S . -B build</div>
 <div class="line">cmake --build build</div>
 <div class="line">sudo cmake --install build</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md4"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md5"></a>
 Usage</h2>
 <div class="fragment"><div class="line">bfx [options...] [file]</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md5"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md6"></a>
 General Interpreter Options</h3>
 <ul>
 <li><code>-e eof_behavior</code>: Specify behavior when encountering EOF. Valid values are "zero" (the default, sets the current cell to zero), "decrement" (subtract one from the current cell), and "unchanged" (do not change the current cell).</li>
@@ -144,15 +158,15 @@ General Interpreter Options</h3>
 <li><code>-r</code>: Run in interactive REPL mode (Note: Weave is not supported here).</li>
 <li><code>-t tape_size</code>: Specify the size of the tape (default: 30000).</li>
 </ul>
-<h3><a class="anchor" id="autotoc_md6"></a>
+<h3><a class="anchor" id="autotoc_md7"></a>
 Compiler Options</h3>
-<p>Note that the <code>bfx</code> library must be installed to your <code>PATH</code> in order to use these options. Compiled code may be run without the <code>bfx</code> library.</p>
+<p>Note that these options require <code>gcc</code>, or the compiler named by <code>CC</code>, and the <code>bfx</code> library and headers must be installed where the compiler searches for them (see Building). Compiled code may be run without the <code>bfx</code> library.</p>
 <ul>
 <li><code>-c</code>: Compile the given program to a native binary.</li>
 <li><code>-o output_file</code>: Specify the output file (default: '<code>./a.out</code>')</li>
 </ul>
 <p>The C compiler is <code>gcc</code>, or the one named by the <code>CC</code> environment variable. If set, <code>CFLAGS</code> replaces the default compile flags, and <code>LDFLAGS</code> is added when linking.</p>
-<h3><a class="anchor" id="autotoc_md7"></a>
+<h3><a class="anchor" id="autotoc_md8"></a>
 Other Options</h3>
 <ul>
 <li><code>-D</code>: Default to degrees instead of radians (Grin).</li>
@@ -160,7 +174,7 @@ Other Options</h3>
 <li><code>-P precision</code>: Specify the number of decimal places to print (Grin). Default is 4.</li>
 <li><code>-v</code>: Print version information.</li>
 </ul>
-<h3><a class="anchor" id="autotoc_md8"></a>
+<h3><a class="anchor" id="autotoc_md9"></a>
 Languages</h3>
 <ul>
 <li><code>brainfork</code></li>
@@ -170,37 +184,38 @@ Languages</h3>
 <li><code>weave</code></li>
 </ul>
 <p>If <code>file</code> is not specified, <code>bfx</code> will read source code from standard input.</p>
-<h2><a class="anchor" id="autotoc_md9"></a>
+<h2><a class="anchor" id="autotoc_md10"></a>
 Testing</h2>
 <p>Tests can be run with:</p>
 <div class="fragment"><div class="line">cmake -S . -B build -DTEST=ON</div>
 <div class="line">cmake --build build</div>
 <div class="line">ctest --test-dir build</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md10"></a>
+</div><!-- fragment --><p>If you cloned the repository without <code>--recursive</code>, fetch the Unity submodule first with <code>git submodule update --init</code>.</p>
+<h2><a class="anchor" id="autotoc_md11"></a>
 Extending</h2>
 <p>It is possible to add support for new languages pretty easily by following these steps:</p>
 <ol type="1">
 <li>Create a new source and header file for the language in <a href="libbfx/src/langs">libbfx/src/langs</a>.</li>
 <li>Implement the language using the conventional init and run functions and operations array (see <a href="libbfx/src/langs/brainfuck.c">libbfx/src/langs/brainfuck.c</a> and <a href="libbfx/src/langs/brainfuck.h">libbfx/src/langs/brainfuck.h</a>).</li>
-<li>Add the source file to <a href="libbfx/CMakeLists.txt">libbfx/CMakeLists.txt</a>.</li>
-<li>Add the language to the <code>BFX_Languages</code> enum in <a href="libbfx/src/bfx.h">libbfx/src/bfx.h</a>.</li>
-<li>Add a <code><a class="el" href="interpret_8c.html#a5cf63d3c91e21979d39014e3d68c4245">BFX_LANG(NAME)</a></code> macro to the list in <a href="libbfx/src/interpret.c">libbfx/src/interpret.c</a>.</li>
-<li>Update <code>get_language()</code> in <a href="bfx/src/main.c">bfx/src/main.c</a>.</li>
+<li>Add the source and header files to <a href="libbfx/CMakeLists.txt">libbfx/CMakeLists.txt</a>.</li>
+<li>Add <code>BFX_LANG_name</code> to the <code>BFX_Language</code> enum in <a href="libbfx/src/bfx.h">libbfx/src/bfx.h</a>.</li>
+<li>Include the header and add a <code><a class="el" href="interpret_8c.html#a5cf63d3c91e21979d39014e3d68c4245">BFX_LANG(name)</a></code> macro to the list in <a href="libbfx/src/interpret.c">libbfx/src/interpret.c</a>.</li>
+<li>Update <code>get_language()</code> in <a href="bfx/src/main.c">bfx/src/main.c</a>: add the language's name to the <code>langs</code> array, and increase the array size and loop bound to match.</li>
 </ol>
-<h2><a class="anchor" id="autotoc_md11"></a>
+<h2><a class="anchor" id="autotoc_md12"></a>
 Screenshots</h2>
 <p><code>bfx</code> running <a href="https://brainfuck.org/sierpinski.b">sierpinski.b</a></p>
 <p><img src="https://oneill.sh/img/bfx-sierpinski.png" alt="bfx sierpinski" class="inline"/></p>
-<h2><a class="anchor" id="autotoc_md12"></a>
+<h2><a class="anchor" id="autotoc_md13"></a>
 Further Reading</h2>
 <ul>
 <li><a href="https://esolangs.org/wiki/Brainfuck">Esolang Wiki</a></li>
 <li><a href="https://brainfuck.org/">brainfuck.org</a></li>
 </ul>
-<h2><a class="anchor" id="autotoc_md13"></a>
+<h2><a class="anchor" id="autotoc_md14"></a>
 Bugs</h2>
 <p>If you find a bug, submit an issue, PR, or email me with a description and/or patch.</p>
-<h2><a class="anchor" id="autotoc_md14"></a>
+<h2><a class="anchor" id="autotoc_md15"></a>
 License</h2>
 <p>Copyright (c) 2022-2026 Ben O'Neill <a href="#" onclick="location.href='mai'+'lto:'+'ben'+'@o'+'nei'+'ll'+'.sh'; return false;">ben@o<span class="obfuscator">.nosp@m.</span>neil<span class="obfuscator">.nosp@m.</span>l.sh</a>. This work is released under the terms of the MIT License. See [LICENSE](LICENSE) for the license terms. </p>
 </div></div><!-- PageDoc -->

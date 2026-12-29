@@ -107,6 +107,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a1debb52e0386da8987f9af95ea9671f5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="bfx_8h.html#a61145585bc31fa07ef43caaabca078cd">BFX_Error</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="weave_8h.html#a1debb52e0386da8987f9af95ea9671f5">bfx_weave_run</a> (<a class="el" href="structBFX.html">BFX</a> *)</td></tr>
 <tr class="memdesc:a1debb52e0386da8987f9af95ea9671f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Run the Weave interpreter.  <br /></td></tr>
 <tr class="separator:a1debb52e0386da8987f9af95ea9671f5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0c2d059e7253b51548c941f7aeb5d65f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="weave_8h.html#a0c2d059e7253b51548c941f7aeb5d65f">bfx_weave_free</a> (<a class="el" href="structBFX.html">BFX</a> *)</td></tr>
+<tr class="memdesc:a0c2d059e7253b51548c941f7aeb5d65f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release the Weave language data.  <br /></td></tr>
+<tr class="separator:a0c2d059e7253b51548c941f7aeb5d65f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac2e82765319193e318f121d4dcfaf7dd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="bfx_8h.html#a61145585bc31fa07ef43caaabca078cd">BFX_Error</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="weave_8h.html#ac2e82765319193e318f121d4dcfaf7dd">bfx_op_weave_toggle</a> (<a class="el" href="structBFX.html">BFX</a> *, <a class="el" href="structBFX__FileIndex.html">BFX_FileIndex</a> *)</td></tr>
 <tr class="memdesc:ac2e82765319193e318f121d4dcfaf7dd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Toggle between thread and global tape (weave).  <br /></td></tr>
 <tr class="separator:ac2e82765319193e318f121d4dcfaf7dd"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -177,6 +180,32 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a0c2d059e7253b51548c941f7aeb5d65f" name="a0c2d059e7253b51548c941f7aeb5d65f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0c2d059e7253b51548c941f7aeb5d65f">&#9670;&#160;</a></span>bfx_weave_free()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bfx_weave_free </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structBFX.html">BFX</a> *&#160;</td>
+          <td class="paramname"><em>bfx</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Release the Weave language data. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">bfx</td><td>Pointer to the interpreter struct </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="a3b72ca646bc80af923dd0123357ca482" name="a3b72ca646bc80af923dd0123357ca482"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3b72ca646bc80af923dd0123357ca482">&#9670;&#160;</a></span>bfx_weave_init()</h2>
 
@@ -220,7 +249,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Run the Weave interpreter. </p>
-<p>This function initializes and runs the Weave interpreter threads. It creates and joins the threads, and frees the language-specific data.</p>
+<p>This function initializes and runs the Weave interpreter threads. It creates and joins the threads. The language-specific data is kept until <a class="el" href="weave_8c.html#af23830b4fb2446b557018e681e971b85" title="Release the Weave language data.">bfx_weave_free()</a> is called.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">bfx</td><td>Pointer to the interpreter struct </td></tr>

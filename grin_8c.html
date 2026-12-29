@@ -101,14 +101,17 @@ $(document).ready(function(){initNavTree('grin_8c.html',''); initResizable(); })
 <code>#include &quot;<a class="el" href="brainfuck_8h_source.html">brainfuck.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="util_8h_source.html">util.h</a>&quot;</code><br />
 <code>#include &lt;ctype.h&gt;</code><br />
+<code>#include &lt;limits.h&gt;</code><br />
 <code>#include &lt;math.h&gt;</code><br />
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
 <tr class="memitem:a895ff2a4843d2af4f23da05715baad97"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="grin_8c.html#a895ff2a4843d2af4f23da05715baad97">BFX_GRIN_DATA</a>&#160;&#160;&#160;((<a class="el" href="structBFX__GrinData.html">BFX_GrinData</a>*) bfx-&gt;lang_data)</td></tr>
 <tr class="separator:a895ff2a4843d2af4f23da05715baad97"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae6e60fe53d1046628ed8d03da0fbba11"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="grin_8c.html#ae6e60fe53d1046628ed8d03da0fbba11">BFX_CONVERT</a>(a)&#160;&#160;&#160;((<a class="el" href="grin_8c.html#a895ff2a4843d2af4f23da05715baad97">BFX_GRIN_DATA</a>-&gt;unit == <a class="el" href="grin_8h.html#adc03533c66574e4a3ac43bf342c10db2a13736619f9dcf2250b910394cced5c9e">BFX_GRIN_DEG</a>) ? (a * M_PI / 180.0) : a)</td></tr>
-<tr class="separator:ae6e60fe53d1046628ed8d03da0fbba11"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a62b859e36e75f96171aa8c9c73fab661"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="grin_8c.html#a62b859e36e75f96171aa8c9c73fab661">BFX_TO_RADIANS</a>(a)&#160;&#160;&#160;((<a class="el" href="grin_8c.html#a895ff2a4843d2af4f23da05715baad97">BFX_GRIN_DATA</a>-&gt;unit == <a class="el" href="grin_8h.html#adc03533c66574e4a3ac43bf342c10db2a13736619f9dcf2250b910394cced5c9e">BFX_GRIN_DEG</a>) ? ((a) / 180.0 * M_PI) : (a))</td></tr>
+<tr class="separator:a62b859e36e75f96171aa8c9c73fab661"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a10e072c92613ffc10f8fe3a3b1c4771e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="grin_8c.html#a10e072c92613ffc10f8fe3a3b1c4771e">BFX_FROM_RADIANS</a>(a)&#160;&#160;&#160;((<a class="el" href="grin_8c.html#a895ff2a4843d2af4f23da05715baad97">BFX_GRIN_DATA</a>-&gt;unit == <a class="el" href="grin_8h.html#adc03533c66574e4a3ac43bf342c10db2a13736619f9dcf2250b910394cced5c9e">BFX_GRIN_DEG</a>) ? ((a) / M_PI * 180.0) : (a))</td></tr>
+<tr class="separator:a10e072c92613ffc10f8fe3a3b1c4771e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -118,6 +121,9 @@ Functions</h2></td></tr>
 <tr class="memitem:ac89a492005ebb1943430e5350b213a33"><td class="memItemLeft" align="right" valign="top"><a class="el" href="bfx_8h.html#a61145585bc31fa07ef43caaabca078cd">BFX_Error</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="grin_8c.html#ac89a492005ebb1943430e5350b213a33">bfx_grin_run</a> (<a class="el" href="structBFX.html">BFX</a> *bfx)</td></tr>
 <tr class="memdesc:ac89a492005ebb1943430e5350b213a33"><td class="mdescLeft">&#160;</td><td class="mdescRight">Run the Grin interpreter.  <br /></td></tr>
 <tr class="separator:ac89a492005ebb1943430e5350b213a33"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab4880c9d9963e8e801b1fe998ab87f0b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="grin_8c.html#ab4880c9d9963e8e801b1fe998ab87f0b">bfx_grin_free</a> (<a class="el" href="structBFX.html">BFX</a> *bfx)</td></tr>
+<tr class="memdesc:ab4880c9d9963e8e801b1fe998ab87f0b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release the Grin language data.  <br /></td></tr>
+<tr class="separator:ab4880c9d9963e8e801b1fe998ab87f0b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:acc9e69ee5e64813b2c10e70ef2e826d7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="bfx_8h.html#a61145585bc31fa07ef43caaabca078cd">BFX_Error</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="grin_8c.html#acc9e69ee5e64813b2c10e70ef2e826d7">bfx_op_grin_inc_t</a> (<a class="el" href="structBFX.html">BFX</a> *bfx, <a class="el" href="structBFX__FileIndex.html">BFX_FileIndex</a> *index)</td></tr>
 <tr class="memdesc:acc9e69ee5e64813b2c10e70ef2e826d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Increment value at tape pointer (Grin).  <br /></td></tr>
 <tr class="separator:acc9e69ee5e64813b2c10e70ef2e826d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -260,18 +266,18 @@ Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>This file contains the implementation of the Grin interpreter. </p>
 </div><h2 class="groupheader">Macro Definition Documentation</h2>
-<a id="ae6e60fe53d1046628ed8d03da0fbba11" name="ae6e60fe53d1046628ed8d03da0fbba11"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae6e60fe53d1046628ed8d03da0fbba11">&#9670;&#160;</a></span>BFX_CONVERT</h2>
+<a id="a10e072c92613ffc10f8fe3a3b1c4771e" name="a10e072c92613ffc10f8fe3a3b1c4771e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a10e072c92613ffc10f8fe3a3b1c4771e">&#9670;&#160;</a></span>BFX_FROM_RADIANS</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define BFX_CONVERT</td>
+          <td class="memname">#define BFX_FROM_RADIANS</td>
           <td>(</td>
           <td class="paramtype">&#160;</td>
           <td class="paramname">a</td><td>)</td>
-          <td>&#160;&#160;&#160;((<a class="el" href="grin_8c.html#a895ff2a4843d2af4f23da05715baad97">BFX_GRIN_DATA</a>-&gt;unit == <a class="el" href="grin_8h.html#adc03533c66574e4a3ac43bf342c10db2a13736619f9dcf2250b910394cced5c9e">BFX_GRIN_DEG</a>) ? (a * M_PI / 180.0) : a)</td>
+          <td>&#160;&#160;&#160;((<a class="el" href="grin_8c.html#a895ff2a4843d2af4f23da05715baad97">BFX_GRIN_DATA</a>-&gt;unit == <a class="el" href="grin_8h.html#adc03533c66574e4a3ac43bf342c10db2a13736619f9dcf2250b910394cced5c9e">BFX_GRIN_DEG</a>) ? ((a) / M_PI * 180.0) : (a))</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -292,7 +298,51 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a62b859e36e75f96171aa8c9c73fab661" name="a62b859e36e75f96171aa8c9c73fab661"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a62b859e36e75f96171aa8c9c73fab661">&#9670;&#160;</a></span>BFX_TO_RADIANS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define BFX_TO_RADIANS</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">a</td><td>)</td>
+          <td>&#160;&#160;&#160;((<a class="el" href="grin_8c.html#a895ff2a4843d2af4f23da05715baad97">BFX_GRIN_DATA</a>-&gt;unit == <a class="el" href="grin_8h.html#adc03533c66574e4a3ac43bf342c10db2a13736619f9dcf2250b910394cced5c9e">BFX_GRIN_DEG</a>) ? ((a) / 180.0 * M_PI) : (a))</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <h2 class="groupheader">Function Documentation</h2>
+<a id="ab4880c9d9963e8e801b1fe998ab87f0b" name="ab4880c9d9963e8e801b1fe998ab87f0b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab4880c9d9963e8e801b1fe998ab87f0b">&#9670;&#160;</a></span>bfx_grin_free()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bfx_grin_free </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structBFX.html">BFX</a> *&#160;</td>
+          <td class="paramname"><em>bfx</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Release the Grin language data. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">bfx</td><td>Pointer to the interpreter struct </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="a03e4625ceaad5036644c42fd8c9ddf1a" name="a03e4625ceaad5036644c42fd8c9ddf1a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a03e4625ceaad5036644c42fd8c9ddf1a">&#9670;&#160;</a></span>bfx_grin_init()</h2>
 

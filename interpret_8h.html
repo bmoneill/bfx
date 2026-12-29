@@ -103,6 +103,9 @@ $(document).ready(function(){initNavTree('interpret_8h.html',''); initResizable(
 Functions</h2></td></tr>
 <tr class="memitem:a0ad775d29e465145eb3219026a371cc6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="bfx_8h.html#a61145585bc31fa07ef43caaabca078cd">BFX_Error</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="interpret_8h.html#a0ad775d29e465145eb3219026a371cc6">bfx_interpret</a> (<a class="el" href="structBFX.html">BFX</a> *)</td></tr>
 <tr class="separator:a0ad775d29e465145eb3219026a371cc6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a95517ddf5ed9f261653154af889bfdf8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="interpret_8h.html#a95517ddf5ed9f261653154af889bfdf8">bfx_interpret_free</a> (<a class="el" href="structBFX.html">BFX</a> *)</td></tr>
+<tr class="memdesc:a95517ddf5ed9f261653154af889bfdf8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Releases the language-specific data of the <a class="el" href="structBFX.html" title="Structure to store generic data for a brainfuck-like esolang interpreter.">BFX</a> instance.  <br /></td></tr>
+<tr class="separator:a95517ddf5ed9f261653154af889bfdf8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>This file contains public definitions for the implementation of the Brainfuck-like language interpreter. </p>
@@ -122,6 +125,33 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a95517ddf5ed9f261653154af889bfdf8" name="a95517ddf5ed9f261653154af889bfdf8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a95517ddf5ed9f261653154af889bfdf8">&#9670;&#160;</a></span>bfx_interpret_free()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bfx_interpret_free </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structBFX.html">BFX</a> *&#160;</td>
+          <td class="paramname"><em>bfx</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Releases the language-specific data of the <a class="el" href="structBFX.html" title="Structure to store generic data for a brainfuck-like esolang interpreter.">BFX</a> instance. </p>
+<p>Handles both the data each interpreter allocates in lang_data and the flags passed in by the caller (BFX_FLAG_LANG_DATA_FLAGS). lang_data is set to NULL.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">bfx</td><td>Pointer to the <a class="el" href="structBFX.html" title="Structure to store generic data for a brainfuck-like esolang interpreter.">BFX</a> instance. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>

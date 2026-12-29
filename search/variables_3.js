@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['identifier_0',['identifier',['../structBFX__PBrainProcedure.html#a389b9e7b93c0249e6b44ea9e2b15958b',1,'BFX_PBrainProcedure']]],
+  ['identifier_0',['identifier',['../structBFX__PBrainProcedure.html#ad32b92787990885a72c7ea9451ec0ebf',1,'BFX_PBrainProcedure']]],
   ['idx_1',['idx',['../structBFX__FileIndex.html#ae40354a1051342eb5a9db005715dcfa9',1,'BFX_FileIndex']]],
   ['input_5flen_2',['input_len',['../structBFX.html#a168aaf70f797157e1e8c96519786e068',1,'BFX']]],
   ['input_5fmax_3',['input_max',['../structBFX.html#afbe51e32c3ecbbff8c432f804028aa7e',1,'BFX']]],

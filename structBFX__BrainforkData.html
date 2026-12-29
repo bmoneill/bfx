@@ -109,10 +109,48 @@ Data Fields</h2></td></tr>
 <tr class="memitem:a5c106e0816fd7534cf350f800fdb52e0"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structBFX__BrainforkData.html#a5c106e0816fd7534cf350f800fdb52e0">thread_count</a></td></tr>
 <tr class="memdesc:a5c106e0816fd7534cf350f800fdb52e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of threads.  <br /></td></tr>
 <tr class="separator:a5c106e0816fd7534cf350f800fdb52e0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0abaf4b5d42c4e5d19190035fade3599"><td class="memItemLeft" align="right" valign="top">pthread_mutex_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structBFX__BrainforkData.html#a0abaf4b5d42c4e5d19190035fade3599">lock</a></td></tr>
+<tr class="memdesc:a0abaf4b5d42c4e5d19190035fade3599"><td class="mdescLeft">&#160;</td><td class="mdescRight">Guards the thread table and error code.  <br /></td></tr>
+<tr class="separator:a0abaf4b5d42c4e5d19190035fade3599"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0728b3e222d48cb182f9c19010b85a4c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="bfx_8h.html#a61145585bc31fa07ef43caaabca078cd">BFX_Error</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structBFX__BrainforkData.html#a0728b3e222d48cb182f9c19010b85a4c">error</a></td></tr>
+<tr class="memdesc:a0728b3e222d48cb182f9c19010b85a4c"><td class="mdescLeft">&#160;</td><td class="mdescRight">First error returned by a child thread.  <br /></td></tr>
+<tr class="separator:a0728b3e222d48cb182f9c19010b85a4c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Data structure for managing Brainfork threads. </p>
 </div><h2 class="groupheader">Field Documentation</h2>
+<a id="a0728b3e222d48cb182f9c19010b85a4c" name="a0728b3e222d48cb182f9c19010b85a4c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0728b3e222d48cb182f9c19010b85a4c">&#9670;&#160;</a></span>error</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="bfx_8h.html#a61145585bc31fa07ef43caaabca078cd">BFX_Error</a> error</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>First error returned by a child thread. </p>
+
+</div>
+</div>
+<a id="a0abaf4b5d42c4e5d19190035fade3599" name="a0abaf4b5d42c4e5d19190035fade3599"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0abaf4b5d42c4e5d19190035fade3599">&#9670;&#160;</a></span>lock</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">pthread_mutex_t lock</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Guards the thread table and error code. </p>
+
+</div>
+</div>
 <a id="a5c106e0816fd7534cf350f800fdb52e0" name="a5c106e0816fd7534cf350f800fdb52e0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5c106e0816fd7534cf350f800fdb52e0">&#9670;&#160;</a></span>thread_count</h2>
 

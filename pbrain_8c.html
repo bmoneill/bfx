@@ -108,6 +108,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a1881bd159f6bdf5469d7a5b48f2962f8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="bfx_8h.html#a61145585bc31fa07ef43caaabca078cd">BFX_Error</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pbrain_8c.html#a1881bd159f6bdf5469d7a5b48f2962f8">bfx_pbrain_run</a> (<a class="el" href="structBFX.html">BFX</a> *bfx)</td></tr>
 <tr class="memdesc:a1881bd159f6bdf5469d7a5b48f2962f8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Run the P-Brain interpreter.  <br /></td></tr>
 <tr class="separator:a1881bd159f6bdf5469d7a5b48f2962f8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a394e40fa4892333d207cdd17f5eae914"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pbrain_8c.html#a394e40fa4892333d207cdd17f5eae914">bfx_pbrain_free</a> (<a class="el" href="structBFX.html">BFX</a> *bfx)</td></tr>
+<tr class="memdesc:a394e40fa4892333d207cdd17f5eae914"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release the P-Brain language data.  <br /></td></tr>
+<tr class="separator:a394e40fa4892333d207cdd17f5eae914"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a49afcf25061275d1bf6fd70d1d147712"><td class="memItemLeft" align="right" valign="top"><a class="el" href="bfx_8h.html#a61145585bc31fa07ef43caaabca078cd">BFX_Error</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pbrain_8c.html#a49afcf25061275d1bf6fd70d1d147712">bfx_op_pbrain_start_procedure</a> (<a class="el" href="structBFX.html">BFX</a> *bfx, <a class="el" href="structBFX__FileIndex.html">BFX_FileIndex</a> *idx)</td></tr>
 <tr class="memdesc:a49afcf25061275d1bf6fd70d1d147712"><td class="mdescLeft">&#160;</td><td class="mdescRight">Begin procedure definition (pbrain).  <br /></td></tr>
 <tr class="separator:a49afcf25061275d1bf6fd70d1d147712"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -210,8 +213,34 @@ Functions</h2></td></tr>
 <p>Begin procedure definition (pbrain). </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">bf</td><td>Pointer to the interpreter struct </td></tr>
+    <tr><td class="paramname">bfx</td><td>Pointer to the interpreter struct </td></tr>
     <tr><td class="paramname">idx</td><td>Pointer to the file index struct </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a394e40fa4892333d207cdd17f5eae914" name="a394e40fa4892333d207cdd17f5eae914"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a394e40fa4892333d207cdd17f5eae914">&#9670;&#160;</a></span>bfx_pbrain_free()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bfx_pbrain_free </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structBFX.html">BFX</a> *&#160;</td>
+          <td class="paramname"><em>bfx</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Release the P-Brain language data. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">bfx</td><td>Pointer to the interpreter struct </td></tr>
   </table>
   </dd>
 </dl>
@@ -261,7 +290,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Run the P-Brain interpreter. </p>
-<p>This function initializes and runs the P-Brain interpreter. It frees all language-specific data.</p>
+<p>This function initializes and runs the P-Brain interpreter. Procedure definitions are kept until <a class="el" href="pbrain_8c.html#a394e40fa4892333d207cdd17f5eae914" title="Release the P-Brain language data.">bfx_pbrain_free()</a> is called.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">bfx</td><td>Pointer to the interpreter struct </td></tr>

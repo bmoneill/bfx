@@ -1,7 +1,9 @@
 var grin_8c =
 [
-    [ "BFX_CONVERT", "grin_8c.html#ae6e60fe53d1046628ed8d03da0fbba11", null ],
+    [ "BFX_FROM_RADIANS", "grin_8c.html#a10e072c92613ffc10f8fe3a3b1c4771e", null ],
     [ "BFX_GRIN_DATA", "grin_8c.html#a895ff2a4843d2af4f23da05715baad97", null ],
+    [ "BFX_TO_RADIANS", "grin_8c.html#a62b859e36e75f96171aa8c9c73fab661", null ],
+    [ "bfx_grin_free", "grin_8c.html#ab4880c9d9963e8e801b1fe998ab87f0b", null ],
     [ "bfx_grin_init", "grin_8c.html#a03e4625ceaad5036644c42fd8c9ddf1a", null ],
     [ "bfx_grin_run", "grin_8c.html#ac89a492005ebb1943430e5350b213a33", null ],
     [ "bfx_op_grin_add", "grin_8c.html#a2a877217973115c492b115b9ab7ae01e", null ],
