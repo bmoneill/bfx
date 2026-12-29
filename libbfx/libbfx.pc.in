@@ -1,0 +1,11 @@
+prefix=${pcfiledir}/@BFX_PC_PREFIX@
+libdir=@BFX_PC_LIBDIR@
+includedir=@BFX_PC_INCLUDEDIR@
+
+Name: libbfx
+Description: Interpreter and compiler library for brainfuck-like languages
+URL: https://github.com/bmoneill/bfx
+Version: @CMAKE_PROJECT_VERSION@
+Libs: -L${libdir} -lbfx
+Libs.private: -lm -lpthread
+Cflags: -I${includedir}
