@@ -58,7 +58,7 @@ static int       bfx_spawn(char**);
  * BFX_DEFAULT_COMPILE_FLAGS, and LDFLAGS is passed before BFX_COMPILER_LDFLAGS.
  *
  * @param input_path Path to the input Brainfuck source code file.
- * @param output_path Path to the output binary or C file.
+ * @param output_path Path to the output binary.
  * @param bfx BFX configuration to use for compilation.
  * @return BFX_Error The error code indicating the result of the operation.
  */

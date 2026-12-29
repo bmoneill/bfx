@@ -75,6 +75,10 @@ these options. Compiled code may be run without the `bfx` library.
 - `-c`: Compile the given program to a native binary.
 - `-o output_file`: Specify the output file (default: '`./a.out`')
 
+The C compiler is `gcc`, or the one named by the `CC` environment variable. If
+set, `CFLAGS` replaces the default compile flags, and `LDFLAGS` is added when
+linking.
+
 ### Other Options
 
 - `-D`: Default to degrees instead of radians (Grin).
