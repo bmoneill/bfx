@@ -50,7 +50,7 @@
 /**
  * @brief Default language for the interpreter/compiler
  */
-#define BFX_DEFAULT_LANG BFX_LANG_BRAINFUCK
+#define BFX_DEFAULT_LANG BFX_LANG_brainfuck
 #endif
 
 #ifndef BFX_DEFAULT_EOF_BEHAVIOR
@@ -168,6 +168,7 @@ typedef struct {
     void*        lang_data; //!< Pointer to language-specific data structure.
 } BFX;
 
+BFX_Error bfx_init(BFX*);
 void      bfx_free(BFX*);
 BFX_Error bfx_run_file(const char*, BFX*);
 BFX_Error bfx_run_repl(BFX*);
