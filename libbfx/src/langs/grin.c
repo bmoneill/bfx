@@ -20,6 +20,8 @@
 // Convert an angle result from radians to the current unit
 #define BFX_FROM_RADIANS(a) ((BFX_GRIN_DATA->unit == BFX_GRIN_DEG) ? ((a) / M_PI * 180.0) : (a))
 
+static BFX_Error bfx_grin_build_loops(BFX*);
+
 /**
  * @brief Initialize the Grin interpreter
  *
@@ -58,8 +60,7 @@ BFX_Error bfx_grin_init(BFX* bfx) {
         bfx->lang_data  = data;
     }
 
-    bfx_build_loops(bfx);
-    return BFX_SUCCESS;
+    return bfx_grin_build_loops(bfx);
 }
 
 /**
@@ -134,6 +135,43 @@ void bfx_grin_free(BFX* bfx) {
         free(bfx->lang_data);
         bfx->lang_data = NULL;
     }
+}
+
+/**
+ * @brief Build the loop structure, ignoring brackets inside print strings (Grin)
+ *
+ * The text between '(' and ')' is only printed, so its brackets are not loops.
+ *
+ * @param bfx Pointer to the interpreter struct
+ * @return Error code
+ */
+static BFX_Error bfx_grin_build_loops(BFX* bfx) {
+    char* source = bfx->program;
+    char* masked = malloc(bfx->program_len + 1);
+    if (!masked) {
+        BFX_ERROR("Cannot allocate memory for loop storage.");
+        return BFX_OUT_OF_MEMORY_ERROR;
+    }
+
+    bool in_string = false;
+    for (size_t i = 0; i < bfx->program_len; i++) {
+        char c = source[i];
+        if (in_string && (c == '[' || c == ']')) {
+            c = ' ';
+        } else if (c == '(') {
+            in_string = true;
+        } else if (c == ')' || (c == '\n' && BFX_IN_REPL_MODE(*bfx))) {
+            // In the REPL, an unterminated string ends with the line it was entered on
+            in_string = false;
+        }
+        masked[i] = c;
+    }
+
+    bfx->program  = masked;
+    BFX_Error ret = bfx_build_loops(bfx);
+    bfx->program  = source;
+    free(masked);
+    return ret;
 }
 
 /**

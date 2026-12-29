@@ -586,3 +586,26 @@ void test_bfx_interpret_free_WhereLangDataHoldsFlags(void) {
     TEST_ASSERT_NULL(bfx.lang_data);
     TEST_ASSERT_FALSE(bfx.flags & BFX_FLAG_LANG_DATA_FLAGS);
 }
+
+void test_bfx_grin_init_WhereBracketIsUnmatched(void) {
+    initialize("}[");
+    bfx.tape = NULL;
+    bfx.lang = BFX_LANG_grin;
+
+    TEST_ASSERT_EQUAL_INT(BFX_SYNTAX_ERROR, bfx_interpret(&bfx));
+    bfx_interpret_free(&bfx);
+}
+
+void test_bfx_grin_init_WhereBracketIsInPrintString(void) {
+    initialize("([)}[{](])");
+    bfx.tape = NULL;
+    bfx.lang = BFX_LANG_grin;
+
+    REDIRECT_STDOUT;
+    ret = bfx_interpret(&bfx);
+    RESTORE_STDOUT;
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, ret);
+    TEST_ASSERT_EQUAL_INT(1, bfx.loops_len);
+    TEST_ASSERT_EQUAL_PTR(program, bfx.program);
+    bfx_interpret_free(&bfx);
+}
