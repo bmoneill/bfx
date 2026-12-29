@@ -47,6 +47,7 @@ int main(int argc, char* argv[]) {
     char* output_path = NULL;
     bool  compile     = false;
     int   precision   = -1;
+    int   tape_size   = BFX_DEFAULT_TAPE_SIZE;
 
     memset(&bfx, 0, sizeof(bfx));
     bfx.flags        = 0;
@@ -103,7 +104,12 @@ int main(int argc, char* argv[]) {
             bfx.flags |= BFX_FLAG_DISABLE_SPECIAL_INSTRUCTIONS;
             break;
         case 't':
-            bfx.tape_size = atoi(optarg);
+            if (parse_int(optarg, 1, &tape_size)) {
+                fprintf(stderr, "Error: Invalid tape size '%s'.\n", optarg);
+                print_usage(argv[0]);
+                return EXIT_FAILURE;
+            }
+            bfx.tape_size = tape_size;
             break;
         case 'v':
             print_version(argv[0]);
@@ -158,7 +164,10 @@ int main(int argc, char* argv[]) {
     }
 
     if (bfx.lang != BFX_LANG_grin) {
-        bfx.tape = calloc(bfx.tape_size, sizeof(uint8_t));
+        if (!(bfx.tape = calloc(bfx.tape_size, sizeof(uint8_t)))) {
+            fprintf(stderr, "Error: Cannot allocate memory for the tape.\n");
+            return EXIT_FAILURE;
+        }
     }
 
     if (!(bfx.flags & BFX_FLAG_REPL) && path) {
