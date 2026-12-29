@@ -358,8 +358,13 @@ static char* bfx_static_library_in(const char* dir, size_t dir_len) {
 static char* bfx_find_static_library(char** argv) {
     char* path = NULL;
     for (size_t i = 0; !path && argv[i]; i++) {
-        if (!strncmp(argv[i], "-L", 2) && argv[i][2]) {
-            path = bfx_static_library_in(argv[i] + 2, strlen(argv[i] + 2));
+        if (strncmp(argv[i], "-L", 2)) {
+            continue;
+        }
+        // The directory is either part of the argument or the next one
+        const char* dir = argv[i][2] ? argv[i] + 2 : argv[i + 1];
+        if (dir) {
+            path = bfx_static_library_in(dir, strlen(dir));
         }
     }
 
@@ -420,19 +425,26 @@ static BFX_Error bfx_run_compiler(const char* source_path, const char* output_pa
     argv[argc++] = (char*) output_path;
     argv[argc++] = (char*) source_path;
     bfx_add_args(tail, argv, &argc);
-    argv[argc] = NULL;
+    argv[argc]    = NULL;
+
+    BFX_Error ret = BFX_SUCCESS;
 
 #ifdef __APPLE__
     char* library = bfx_find_static_library(argv);
-    for (size_t i = 0; library && i < argc; i++) {
+    for (size_t i = 0; i < argc; i++) {
         if (!strcmp(argv[i], "-lbfx")) {
+            if (!library) {
+                // Linking libbfx.dylib instead would give a program that cannot start
+                BFX_ERROR("Cannot find libbfx.a. Add its directory to LIBRARY_PATH.");
+                ret = BFX_RUNTIME_ERROR;
+                break;
+            }
             argv[i] = library;
         }
     }
 #endif
 
-    BFX_Error ret = BFX_SUCCESS;
-    if (bfx_spawn(argv)) {
+    if (!ret && bfx_spawn(argv)) {
         BFX_ERROR("Failed to compile program");
         ret = BFX_RUNTIME_ERROR;
     }

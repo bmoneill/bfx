@@ -3,6 +3,10 @@
 #include "compile.h"
 #include "util.c"
 
+#ifdef __APPLE__
+#include <sys/stat.h>
+#endif
+
 #ifdef WIN32
 #define SET_ENV(name, value) _putenv(name "=" value)
 #define UNSET_ENV(name)      _putenv(name "=")
@@ -174,4 +178,35 @@ void test_bfx_compile_WhereCompilerDoesNotExist(void) {
     SET_ENV("CC", "bfx-no-such-compiler");
     TEST_ASSERT_EQUAL_INT(BFX_RUNTIME_ERROR,
                           bfx_compile(get_path("brainfuck/cat.b"), BINARY, &bfx));
+}
+
+void test_bfx_compile_WhereLibraryDirectoryIsSeparateArgument(void) {
+    UNSET_ENV("LIBRARY_PATH");
+    SET_ENV("LDFLAGS", "-L " BFX_TEST_LIBRARY_DIR);
+    compile_and_run(get_path("brainfuck/hello.b"), "", "HELLO WORLD\n");
+}
+
+void test_bfx_compile_WhereOnlySharedLibraryExists(void) {
+#ifndef __APPLE__
+    TEST_IGNORE_MESSAGE("Only Apple's linker falls back to the shared library");
+#else
+    if (access("/usr/local/lib/libbfx.a", F_OK) == 0) {
+        TEST_IGNORE_MESSAGE("libbfx.a is installed in /usr/local/lib");
+    }
+
+    const char* dir  = "compile_test_lib";
+    const char* link = "compile_test_lib/libbfx.dylib";
+    remove(link);
+    rmdir(dir);
+    TEST_ASSERT_EQUAL_INT(0, mkdir(dir, 0700));
+    TEST_ASSERT_EQUAL_INT(0, symlink(BFX_TEST_LIBRARY_DIR "/libbfx.dylib", link));
+    SET_ENV("LIBRARY_PATH", dir);
+
+    BFX_Error ret = bfx_compile(get_path("brainfuck/cat.b"), BINARY, &bfx);
+    remove(link);
+    rmdir(dir);
+
+    TEST_ASSERT_EQUAL_INT(BFX_RUNTIME_ERROR, ret);
+    TEST_ASSERT_NOT_EQUAL_INT(0, access(BINARY, F_OK));
+#endif
 }
