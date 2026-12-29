@@ -14,6 +14,8 @@
 
 - [Overview](#overview)
 - [Building](#building)
+  - [Requirements](#requirements)
+  - [Linux / macOS](#linux--macos)
 - [Usage](#usage)
   - [General Interpreter Options](#general-interpreter-options)
   - [Compiler options](#compiler-options)
@@ -42,9 +44,21 @@ Most tape-based single-character instruction languages can be incorporated into
 
 ## Building
 
+### Requirements
+
+- [CMake](https://cmake.org/) 3.31.6 or newer (note that some distributions ship
+  an older version; Ubuntu 24.04, for example, has 3.28.3).
+- A C99 compiler with POSIX threads, such as GCC or Clang.
+- [Ruby](https://www.ruby-lang.org/) and the
+  [Unity](https://github.com/ThrowTheSwitch/Unity) submodule (only for
+  [testing](#testing)).
+- `gcc` (only for [compiling](#compiler-options) programs with `-c`).
+
 ### Linux / macOS
 
 ```shell
+git clone --recursive https://github.com/bmoneill/bfx.git
+cd bfx
 cmake -S . -B build
 cmake --build build
 sudo cmake --install build
@@ -69,8 +83,9 @@ bfx [options...] [file]
 
 ### Compiler Options
 
-Note that the `bfx` library must be installed to your `PATH` in order to use
-these options. Compiled code may be run without the `bfx` library.
+Note that these options require `gcc`, and the `bfx` library and headers must be
+installed where the compiler searches for them (see [Building](#building)).
+Compiled code may be run without the `bfx` library.
 
 - `-c`: Compile the given program to a native binary.
 - `-o output_file`: Specify the output file (default: '`./a.out`')
@@ -101,6 +116,9 @@ cmake -S . -B build -DTEST=ON
 cmake --build build
 ctest --test-dir build
 ```
+
+If you cloned the repository without `--recursive`, fetch the Unity submodule
+first with `git submodule update --init`.
 
 ## Extending
 
