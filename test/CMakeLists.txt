@@ -31,6 +31,9 @@ endforeach()
 target_compile_definitions(compile_tests PRIVATE
     BFX_TEST_INCLUDE_DIR="${CMAKE_CURRENT_BINARY_DIR}/include"
     BFX_TEST_LIBRARY_DIR="$<TARGET_FILE_DIR:bfx_static>")
+if(CMAKE_C_FLAGS MATCHES "-fsanitize=[^ ]+")
+  target_compile_definitions(compile_tests PRIVATE BFX_TEST_SANITIZE_FLAG="${CMAKE_MATCH_0}")
+endif()
 
 add_bfx_test(brainfork)
 add_bfx_test(brainfuck)

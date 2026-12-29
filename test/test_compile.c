@@ -19,15 +19,6 @@
 #define INPUT_FILE  "compile_test.in"
 #define OUTPUT_FILE "compile_test.out"
 
-/* The programs must be linked with the sanitizer runtime if libbfx was built with it */
-#if defined(__SANITIZE_ADDRESS__)
-#define TEST_WITH_ASAN
-#elif defined(__has_feature)
-#if __has_feature(address_sanitizer)
-#define TEST_WITH_ASAN
-#endif
-#endif
-
 void setUp(void) {
     memset(&bfx, 0, sizeof(BFX));
     bfx.input_max = BFX_DEFAULT_INPUT_MAX;
@@ -38,8 +29,9 @@ void setUp(void) {
     SET_ENV("CPATH", BFX_TEST_INCLUDE_DIR);
     SET_ENV("LIBRARY_PATH", BFX_TEST_LIBRARY_DIR);
     UNSET_ENV("LDFLAGS");
-#ifdef TEST_WITH_ASAN
-    SET_ENV("CFLAGS", "-fsanitize=address,undefined");
+#ifdef BFX_TEST_SANITIZE_FLAG
+    // libbfx.a was built with sanitizers, so the programs need their runtimes
+    SET_ENV("CFLAGS", BFX_TEST_SANITIZE_FLAG);
     SET_ENV("ASAN_OPTIONS", "detect_leaks=0");
 #else
     UNSET_ENV("CFLAGS");
