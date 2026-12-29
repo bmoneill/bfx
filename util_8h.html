@@ -158,11 +158,12 @@ Functions</h2></td></tr>
 <p>This function scans the <a class="el" href="structBFX.html" title="Structure to store generic data for a brainfuck-like esolang interpreter.">BFX</a> program and constructs the necessary data structures to efficiently handle loop constructs ('[' and ']'). It ensures that matching brackets are correctly paired, allowing for proper execution flow during interpretation.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">bfx</td><td>The <a class="el" href="structBFX.html" title="Structure to store generic data for a brainfuck-like esolang interpreter.">BFX</a> instance to build loops for.</td></tr>
+    <tr><td class="paramname">bfx</td><td>The <a class="el" href="structBFX.html" title="Structure to store generic data for a brainfuck-like esolang interpreter.">BFX</a> instance to build loops for. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section note"><dt>Note</dt><dd>This function does not return a value. If an error occurs (such as exceeding MAX_LOOPS), it prints an error message and terminates the program using exit(EXIT_FAILURE). </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>BFX_SUCCESS, BFX_SYNTAX_ERROR for unmatched brackets, or BFX_OUT_OF_MEMORY_ERROR if an allocation fails.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>The loop array is grown as needed and reused by later calls, so <code>bfx-&gt;loops</code> must be NULL or a heap allocation of <code>bfx-&gt;loops_size</code> entries. </dd></dl>
 
 </div>
 </div>

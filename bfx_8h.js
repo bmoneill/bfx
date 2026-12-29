@@ -43,6 +43,7 @@ var bfx_8h =
       [ "BFX_LANG_weave", "bfx_8h.html#a2cbcf93f96b238fc242fa06f7f83e21fa5620884256f3d4f5ee759fd8e8a2ff38", null ]
     ] ],
     [ "bfx_free", "bfx_8h.html#a28ce396c4e6fda1189680109a32c5db4", null ],
+    [ "bfx_init", "bfx_8h.html#aaf097b63b1512aea804dd0d6b3b9da7d", null ],
     [ "bfx_run_file", "bfx_8h.html#a87ad7261f0afa37c36156330d2f52cc4", null ],
     [ "bfx_run_repl", "bfx_8h.html#a8810ac35b7b24959bfd454134977580c", null ]
 ];
