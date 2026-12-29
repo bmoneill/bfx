@@ -57,7 +57,10 @@ BFX_Error bfx_weave_init(BFX* bfx) {
         }
     }
 
-    int            progIdx   = 0;
+    // Input that followed '!' in the source (see BFX_FLAG_SEPARATE_INPUT_AND_SOURCE)
+    size_t         inputLen = bfx->input_len > bfx->input_ptr ? bfx->input_len - bfx->input_ptr : 0;
+
+    int            progIdx  = 0;
     BFX_WeaveData* weaveData = malloc(sizeof(BFX_WeaveData));
     BFX*           threads   = calloc(threadCount + 1, sizeof(BFX));
     if (!weaveData || !threads) {
@@ -72,13 +75,17 @@ BFX_Error bfx_weave_init(BFX* bfx) {
 
     for (size_t i = 0; i < weaveData->threadCount; i++) {
         BFX* threadBFX          = &weaveData->threads[i];
-        threadBFX->program      = malloc(threadLengths[i] + 1);
         threadBFX->program_len  = threadLengths[i];
-        threadBFX->program_size = threadLengths[i];
+        threadBFX->program_size = threadLengths[i] + 1 + inputLen;
+        threadBFX->program      = malloc(threadBFX->program_size);
         threadBFX->tape         = calloc(bfx->tape_size, sizeof(uint8_t));
         threadBFX->tape_size    = bfx->tape_size;
+        threadBFX->flags        = bfx->flags;
         threadBFX->receiving    = bfx->receiving;
         threadBFX->eof_behavior = bfx->eof_behavior;
+        threadBFX->input_start  = threadLengths[i] + 1;
+        threadBFX->input_ptr    = threadBFX->input_start;
+        threadBFX->input_len    = threadBFX->input_start + inputLen;
         if (!threadBFX->program || !threadBFX->tape) {
             BFX_ERROR("Cannot allocate memory for threads.");
             return BFX_OUT_OF_MEMORY_ERROR;
@@ -86,6 +93,12 @@ BFX_Error bfx_weave_init(BFX* bfx) {
 
         memcpy(threadBFX->program, bfx->program + progIdx, threadLengths[i]);
         threadBFX->program[threadLengths[i]] = '\0';
+        if (inputLen) {
+            // Each thread reads its own copy of the input, as forked brainfork threads do
+            memcpy(threadBFX->program + threadBFX->input_start,
+                   bfx->program + bfx->input_ptr,
+                   inputLen);
+        }
         progIdx += threadLengths[i] + 1;
 
         // Thread lang_data is a pointer to the main tape (switched with bfx_op_toggle)

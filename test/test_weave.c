@@ -98,6 +98,34 @@ void test_bfx_weave_run_WhereThreadFails(void) {
     bfx_weave_free(&bfx);
 }
 
+void test_bfx_weave_run_WhereInputIsIntegrated(void) {
+    initialize(",;,!A");
+    bfx.lang        = BFX_LANG_weave;
+    bfx.program_len = 3; // The loader ends the program at '!'
+    bfx.input_start = 4;
+    bfx.input_ptr   = bfx.input_start;
+    bfx.input_len   = bfx.input_start + 1;
+    bfx.receiving   = true;
+    bfx.flags |= BFX_FLAG_SEPARATE_INPUT_AND_SOURCE;
+
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_interpret(&bfx));
+    TEST_ASSERT_EQUAL_INT('A', THREAD(0).tape[0]);
+    TEST_ASSERT_EQUAL_INT('A', THREAD(1).tape[0]);
+    bfx_weave_free(&bfx);
+}
+
+void test_bfx_weave_run_WhereInputIsExhausted(void) {
+    initialize("++,");
+    bfx.lang         = BFX_LANG_weave;
+    bfx.receiving    = true;
+    bfx.eof_behavior = BFX_EOF_BEHAVIOR_DECREMENT;
+    bfx.flags |= BFX_FLAG_SEPARATE_INPUT_AND_SOURCE;
+
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_interpret(&bfx));
+    TEST_ASSERT_EQUAL_INT(1, THREAD(0).tape[0]);
+    bfx_weave_free(&bfx);
+}
+
 void test_bfx_weave_run_WhereThreadReadsInput(void) {
 #ifdef WIN32
     TEST_IGNORE_MESSAGE(
@@ -108,6 +136,7 @@ void test_bfx_weave_run_WhereThreadReadsInput(void) {
     bfx.receiving = true;
 
     WRITE_TO_STDIN("A");
+    clearerr(stdin);
     ret = bfx_interpret(&bfx);
     TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, ret);
     TEST_ASSERT_EQUAL_INT('A', THREAD(0).tape[0]);
