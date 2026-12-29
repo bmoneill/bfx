@@ -91,9 +91,10 @@ BFX_Error bfx_parse_ops(BFX* bfx, BFX_Error (*ops[128])(BFX*, BFX_FileIndex*)) {
             idx.line_idx++;
         }
 
-        int op = (int) bfx->program[bfx->ip];
-        if (ops[op]) {
-            int ret = ops[(int) bfx->program[bfx->ip]](bfx, &idx);
+        // Non-ASCII bytes are never instructions, and would index outside of the map
+        unsigned char op = (unsigned char) bfx->program[bfx->ip];
+        if (op < 128 && ops[op]) {
+            int ret = ops[op](bfx, &idx);
             switch (ret) {
             case BFX_SUCCESS:
                 break;
