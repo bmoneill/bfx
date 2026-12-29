@@ -53,7 +53,7 @@ int main(int argc, char* argv[]) {
     bfx.lang         = BFX_LANG_brainfuck;
 
     int opt;
-    while ((opt = getopt(argc, argv, "cde:il:o:Prst:v")) != -1) {
+    while ((opt = getopt(argc, argv, "cdDe:il:o:Prst:v")) != -1) {
         switch (opt) {
         case 'c':
             compile = true;
