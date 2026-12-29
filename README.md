@@ -6,8 +6,6 @@
     <a href="https://github.com/bmoneill/bfx/actions/workflows/ci-windows.yml"><img src="https://github.com/bmoneill/bfx/actions/workflows/ci-windows.yml/badge.svg?branch=main" alt="Windows CI status" /></a>
     <a href="https://bmoneill.github.io/bfx"><img src="https://github.com/bmoneill/bfx/actions/workflows/doxygen.yml/badge.svg?branch=main" alt="Doxygen status" /></a>
     <a href="https://github.com/bmoneill/bfx/actions/workflows/clang-format.yml"><img src="https://github.com/bmoneill/bfx/actions/workflows/clang-format.yml/badge.svg?branch=main" alt="clang-format status" /></a>
-    <a href="https://github.com/bmoneill/bfx/actions/workflows/doxygen.yml"><img src="https://github.com/bmoneill/bfx/actions/workflows/doxygen.yml/badge.svg?branch=main" alt="Doxygen status" /></a>
-    <a href="https://oneill.sh/coverage/bfx"><img src="https://oneill.sh/coverage/bfx" alt="Coverage" /></a>
 </div>
 
 ## Table of Contents
@@ -129,10 +127,12 @@ steps:
 2. Implement the language using the conventional init and run functions and
    operations array (see [libbfx/src/langs/brainfuck.c](libbfx/src/langs/brainfuck.c)
    and [libbfx/src/langs/brainfuck.h](libbfx/src/langs/brainfuck.h)).
-3. Add the source file to [libbfx/CMakeLists.txt](libbfx/CMakeLists.txt).
-4. Add the language to the `BFX_Languages` enum in [libbfx/src/bfx.h](libbfx/src/bfx.h).
-5. Add a `BFX_LANG(NAME)` macro to the list in [libbfx/src/interpret.c](libbfx/src/interpret.c).
-6. Update `get_language()` in [bfx/src/main.c](bfx/src/main.c).
+3. Add the source and header files to [libbfx/CMakeLists.txt](libbfx/CMakeLists.txt).
+4. Add `BFX_LANG_name` to the `BFX_Language` enum in [libbfx/src/bfx.h](libbfx/src/bfx.h).
+5. Include the header and add a `BFX_LANG(name)` macro to the list in
+   [libbfx/src/interpret.c](libbfx/src/interpret.c).
+6. Update `get_language()` in [bfx/src/main.c](bfx/src/main.c): add the language's
+   name to the `langs` array, and increase the array size and loop bound to match.
 
 ## Screenshots
 
