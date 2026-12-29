@@ -40,11 +40,15 @@ BFX_Error bfx_weave_init(BFX* bfx) {
     int    threadCount = 0;
     size_t threadLengths[BFX_MAX_THREADS];
 
+    // Release the threads of any previous run
+    bfx_weave_free(bfx);
+
     threadLengths[0] = 0;
     for (size_t i = 0; i < bfx->program_len; i++) {
         if (bfx->program[i] == ';' && i < bfx->program_len - 1) {
-            if (threadCount > BFX_MAX_THREADS) {
+            if (threadCount >= BFX_MAX_THREADS - 1) {
                 BFX_ERROR("Too many threads.");
+                return BFX_OUT_OF_MEMORY_ERROR;
             }
             threadCount++;
             threadLengths[threadCount] = 0;
@@ -55,24 +59,36 @@ BFX_Error bfx_weave_init(BFX* bfx) {
 
     int            progIdx   = 0;
     BFX_WeaveData* weaveData = malloc(sizeof(BFX_WeaveData));
-    bfx->lang_data           = weaveData;
-    weaveData->threads       = calloc(threadCount + 1, sizeof(BFX));
-    weaveData->threadCount   = threadCount + 1;
+    BFX*           threads   = calloc(threadCount + 1, sizeof(BFX));
+    if (!weaveData || !threads) {
+        BFX_ERROR("Cannot allocate memory for threads.");
+        free(weaveData);
+        free(threads);
+        return BFX_OUT_OF_MEMORY_ERROR;
+    }
+    bfx->lang_data         = weaveData;
+    weaveData->threads     = threads;
+    weaveData->threadCount = threadCount + 1;
 
     for (size_t i = 0; i < weaveData->threadCount; i++) {
         BFX* threadBFX          = &weaveData->threads[i];
         threadBFX->program      = malloc(threadLengths[i] + 1);
         threadBFX->program_len  = threadLengths[i];
         threadBFX->program_size = threadLengths[i];
+        threadBFX->tape         = calloc(bfx->tape_size, sizeof(uint8_t));
+        threadBFX->tape_size    = bfx->tape_size;
+        threadBFX->receiving    = bfx->receiving;
+        threadBFX->eof_behavior = bfx->eof_behavior;
+        if (!threadBFX->program || !threadBFX->tape) {
+            BFX_ERROR("Cannot allocate memory for threads.");
+            return BFX_OUT_OF_MEMORY_ERROR;
+        }
 
         memcpy(threadBFX->program, bfx->program + progIdx, threadLengths[i]);
-        threadBFX->program[threadLengths[i]]     = ';';
-        threadBFX->program[threadLengths[i] + 1] = '\0';
+        threadBFX->program[threadLengths[i]] = '\0';
         progIdx += threadLengths[i] + 1;
 
         // Thread lang_data is a pointer to the main tape (switched with bfx_op_toggle)
-        threadBFX->tape      = calloc(1, BFX_DEFAULT_TAPE_SIZE);
-        threadBFX->tape_size = BFX_DEFAULT_TAPE_SIZE;
         threadBFX->lang_data = bfx->tape;
         int ret              = bfx_build_loops(threadBFX);
         if (ret) {
@@ -87,7 +103,8 @@ BFX_Error bfx_weave_init(BFX* bfx) {
  * @brief Run the Weave interpreter
  *
  * This function initializes and runs the Weave interpreter threads.
- * It creates and joins the threads, and frees the language-specific data.
+ * It creates and joins the threads. The language-specific data is kept until
+ * bfx_weave_free() is called.
  *
  * @param bfx Pointer to the interpreter struct
  */
@@ -102,32 +119,62 @@ BFX_Error bfx_weave_run(BFX* bfx) {
 
     BFX_WeaveData* data    = (BFX_WeaveData*) bfx->lang_data;
     pthread_t*     threads = malloc(sizeof(pthread_t) * data->threadCount);
-    for (size_t i = 0; i < data->threadCount; i++) {
-        BFX*              threadBFX = &data->threads[i];
-        BFX_WeaveWrapper* wrapper   = malloc(sizeof(BFX_WeaveWrapper));
-        wrapper->bfx                = threadBFX;
+    if (!threads) {
+        BFX_ERROR("Cannot allocate memory for threads.");
+        return BFX_OUT_OF_MEMORY_ERROR;
+    }
+
+    BFX_Error ret     = BFX_SUCCESS;
+    size_t    started = 0;
+    for (; started < data->threadCount; started++) {
+        BFX_WeaveWrapper* wrapper = malloc(sizeof(BFX_WeaveWrapper));
+        if (!wrapper) {
+            BFX_ERROR("Cannot allocate memory for threads.");
+            ret = BFX_OUT_OF_MEMORY_ERROR;
+            break;
+        }
+        wrapper->bfx = &data->threads[started];
         memcpy(wrapper->ops, ops, sizeof(ops));
-        pthread_create(&threads[i], NULL, bfx_weave_create, wrapper);
+        if (pthread_create(&threads[started], NULL, bfx_weave_create, wrapper)) {
+            BFX_ERROR("Cannot create thread.");
+            free(wrapper);
+            ret = BFX_RUNTIME_ERROR;
+            break;
+        }
     }
 
-    for (size_t i = 0; i < data->threadCount; i++) {
+    for (size_t i = 0; i < started; i++) {
         pthread_join(threads[i], NULL);
+
+        // Give the thread its own tape back if it finished on the shared one
+        if (data->threads[i].tape == bfx->tape) {
+            bfx_op_weave_toggle(&data->threads[i], NULL);
+        }
     }
 
-    // Free language-specific data
     free(threads);
+    return ret;
+}
+
+/**
+ * @brief Release the Weave language data
+ *
+ * @param bfx Pointer to the interpreter struct
+ */
+void bfx_weave_free(BFX* bfx) {
+    BFX_WeaveData* data = (BFX_WeaveData*) bfx->lang_data;
+    if (!data) {
+        return;
+    }
+
     for (size_t i = 0; i < data->threadCount; i++) {
         free(data->threads[i].program);
-        if (data->threads[i].tape == bfx->tape) {
-            free(data->threads[i].lang_data);
-        } else {
-            free(data->threads[i].tape);
-        }
+        free(data->threads[i].tape);
         free(data->threads[i].loops);
     }
+    free(data->threads);
     free(data);
-
-    return BFX_SUCCESS;
+    bfx->lang_data = NULL;
 }
 
 /**
@@ -140,6 +187,7 @@ static void* bfx_weave_create(void* data) {
     BFX_WeaveWrapper* wrapper = (BFX_WeaveWrapper*) data;
     BFX*              bfx     = wrapper->bfx;
     bfx_parse_ops(bfx, wrapper->ops);
+    free(wrapper);
     return NULL;
 }
 

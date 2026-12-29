@@ -10,6 +10,7 @@
 
 BFX_Error bfx_weave_init(BFX*);
 BFX_Error bfx_weave_run(BFX*);
+void      bfx_weave_free(BFX*);
 
 /* ops */
 BFX_Error bfx_op_weave_toggle(BFX*, BFX_FileIndex*);
