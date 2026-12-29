@@ -8,3 +8,14 @@ target_link_libraries(${BFX_BINARY_NAME} PRIVATE bfx)
 
 set_target_properties(${BFX_BINARY_NAME} PROPERTIES OUTPUT_NAME bfx)
 install(TARGETS ${BFX_BINARY_NAME} RUNTIME DESTINATION bin)
+
+if(TEST)
+  add_test(
+    NAME cli
+    COMMAND ${CMAKE_COMMAND}
+      -DBFX=$<TARGET_FILE:${BFX_BINARY_NAME}>
+      -DLIB_DIR=$<TARGET_FILE_DIR:bfx>
+      -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/test_cli
+      -P ${PROJECT_SOURCE_DIR}/test/test_cli.cmake
+  )
+endif()
