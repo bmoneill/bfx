@@ -29,21 +29,20 @@ var NAVTREE =
       [ "Table of Contents", "index.html#autotoc_md0", null ],
       [ "Overview", "index.html#autotoc_md1", null ],
       [ "Building", "index.html#autotoc_md2", [
-        [ "Requirements", "index.html#autotoc_md3", null ],
-        [ "Linux / macOS", "index.html#autotoc_md4", null ]
+        [ "Linux / macOS", "index.html#autotoc_md3", null ]
       ] ],
-      [ "Usage", "index.html#autotoc_md5", [
-        [ "General Interpreter Options", "index.html#autotoc_md6", null ],
-        [ "Compiler Options", "index.html#autotoc_md7", null ],
-        [ "Other Options", "index.html#autotoc_md8", null ],
-        [ "Languages", "index.html#autotoc_md9", null ]
+      [ "Usage", "index.html#autotoc_md4", [
+        [ "General Interpreter Options", "index.html#autotoc_md5", null ],
+        [ "Compiler Options", "index.html#autotoc_md6", null ],
+        [ "Other Options", "index.html#autotoc_md7", null ],
+        [ "Languages", "index.html#autotoc_md8", null ]
       ] ],
-      [ "Testing", "index.html#autotoc_md10", null ],
-      [ "Extending", "index.html#autotoc_md11", null ],
-      [ "Screenshots", "index.html#autotoc_md12", null ],
-      [ "Further Reading", "index.html#autotoc_md13", null ],
-      [ "Bugs", "index.html#autotoc_md14", null ],
-      [ "License", "index.html#autotoc_md15", null ],
+      [ "Testing", "index.html#autotoc_md9", null ],
+      [ "Extending", "index.html#autotoc_md10", null ],
+      [ "Screenshots", "index.html#autotoc_md11", null ],
+      [ "Further Reading", "index.html#autotoc_md12", null ],
+      [ "Bugs", "index.html#autotoc_md13", null ],
+      [ "License", "index.html#autotoc_md14", null ],
       [ "Data Structures", "annotated.html", "annotated_dup" ],
       [ "Data Structure Index", "classes.html", null ],
       [ "Data Fields", "functions.html", [
@@ -67,7 +66,7 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"pbrain_8c.html#ab76e647774a140f71ff2ad51155aa183"
+"pbrain_8c.html#ad04e4f9798ae6eb69b7841ed95279f9b"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';
