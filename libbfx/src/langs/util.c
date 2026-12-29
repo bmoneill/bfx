@@ -15,8 +15,8 @@
  *
  * @param bfx The BFX instance to build loops for.
  *
- * @note This function does not return a value. If an error occurs (such as exceeding MAX_LOOPS),
- *       it prints an error message and terminates the program using exit(EXIT_FAILURE).
+ * @return BFX_SUCCESS, or BFX_SYNTAX_ERROR (after printing an error message) if the brackets
+ *         are unmatched.
  */
 BFX_Error bfx_build_loops(BFX* bfx) {
     BFX_FileIndex* stack      = malloc(sizeof(BFX_FileIndex) * BFX_INITIAL_LOOP_SIZE);

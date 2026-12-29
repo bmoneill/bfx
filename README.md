@@ -38,7 +38,7 @@ programming languages:
 - [Weave](https://esolangs.org/wiki/Weave)
 
 Most tape-based single-character instruction languages can be incorporated into
-`libbfx` with relative ease (see [Extending](#Extending)).
+`libbfx` with relative ease (see [Extending](#extending)).
 
 ## Building
 

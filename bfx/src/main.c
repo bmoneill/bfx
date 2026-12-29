@@ -1,5 +1,5 @@
 /**
- * @file bfx.c
+ * @file main.c
  * @brief brainfuck interpreter entry point
  * @author Ben O'Neill <ben@oneill.sh>
  *

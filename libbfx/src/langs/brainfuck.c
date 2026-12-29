@@ -1,5 +1,5 @@
 /**
- * @file langs/bf.c
+ * @file langs/brainfuck.c
  *
  * This file contains the implementation of the Brainfuck interpreter.
  */
