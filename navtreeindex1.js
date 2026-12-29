@@ -1,7 +1,5 @@
 var NAVTREEINDEX1 =
 {
-"pbrain_8h_source.html":[1,0,0,0,0,7],
-"structBFX.html":[0,10,0],
 "structBFX.html#a091cde5ad19dbc06ffb9ac21812cbd3b":[0,10,0,16],
 "structBFX.html#a158fe1171e8c041fdb1fefd882032c24":[0,10,0,10],
 "structBFX.html#a168aaf70f797157e1e8c96519786e068":[0,10,0,2],

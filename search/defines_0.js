@@ -27,12 +27,10 @@ var searchData=
   ['bfx_5fpbrain_5fmax_5fprocedures_24',['BFX_PBRAIN_MAX_PROCEDURES',['../pbrain_8h.html#a9e65b27108cfc6cc924b8fd4ae25bd80',1,'pbrain.h']]],
   ['bfx_5fpbrain_5fstack_5fsize_25',['BFX_PBRAIN_STACK_SIZE',['../pbrain_8h.html#a88d810e83737081711d1f1680ed69f11',1,'pbrain.h']]],
   ['bfx_5fprocedure_5fsize_26',['BFX_PROCEDURE_SIZE',['../bfx_8h.html#aa12c70cba362402b3575d5dd33a930c3',1,'bfx.h']]],
-  ['bfx_5fset_5fproperty_5fbool_27',['BFX_SET_PROPERTY_BOOL',['../compile_8c.html#a57e4cea35dc94e2a95d410401abf2dad',1,'compile.c']]],
-  ['bfx_5fset_5fproperty_5fconst_5fchar_28',['BFX_SET_PROPERTY_CONST_CHAR',['../compile_8c.html#a0a75d9b7be22eb676c56635e9ef60c3e',1,'compile.c']]],
-  ['bfx_5fset_5fproperty_5fint_29',['BFX_SET_PROPERTY_INT',['../compile_8c.html#a5270163103a5ff404f70ce38193c705c',1,'compile.c']]],
-  ['bfx_5fset_5fproperty_5fsize_5ft_30',['BFX_SET_PROPERTY_SIZE_T',['../compile_8c.html#ac0d0a90245966db7f7522d234a2e1813',1,'compile.c']]],
-  ['bfx_5fset_5fproperty_5fuint16_5ft_31',['BFX_SET_PROPERTY_UINT16_T',['../compile_8c.html#a0092fe675ee327b0b5ebec94333abaef',1,'compile.c']]],
-  ['bfx_5fspecial_5finstructions_5fenabled_32',['BFX_SPECIAL_INSTRUCTIONS_ENABLED',['../bfx_8h.html#a57631ce9e474028fb4024d947476ae57',1,'bfx.h']]],
-  ['bfx_5ftmp_5ffile_5fpath_33',['BFX_TMP_FILE_PATH',['../compile_8h.html#a7adb547072d9bbb0b27da80b460d573b',1,'compile.h']]],
-  ['bfx_5fversion_34',['BFX_VERSION',['../bfx_8h.html#afdfecde2aa5a8ceef14d3ac4c84b394a',1,'bfx.h']]]
+  ['bfx_5fset_5fproperty_5fint_27',['BFX_SET_PROPERTY_INT',['../compile_8c.html#a5270163103a5ff404f70ce38193c705c',1,'compile.c']]],
+  ['bfx_5fset_5fproperty_5fsize_5ft_28',['BFX_SET_PROPERTY_SIZE_T',['../compile_8c.html#ac0d0a90245966db7f7522d234a2e1813',1,'compile.c']]],
+  ['bfx_5fset_5fproperty_5fuint16_5ft_29',['BFX_SET_PROPERTY_UINT16_T',['../compile_8c.html#a0092fe675ee327b0b5ebec94333abaef',1,'compile.c']]],
+  ['bfx_5fspecial_5finstructions_5fenabled_30',['BFX_SPECIAL_INSTRUCTIONS_ENABLED',['../bfx_8h.html#a57631ce9e474028fb4024d947476ae57',1,'bfx.h']]],
+  ['bfx_5ftmp_5ffile_5ftemplate_31',['BFX_TMP_FILE_TEMPLATE',['../compile_8h.html#ab39eae44c1cfb900821834fc67fc4d6c',1,'compile.h']]],
+  ['bfx_5fversion_32',['BFX_VERSION',['../bfx_8h.html#afdfecde2aa5a8ceef14d3ac4c84b394a',1,'bfx.h']]]
 ];
