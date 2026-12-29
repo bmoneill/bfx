@@ -170,10 +170,11 @@ int main(int argc, char* argv[]) {
         }
     }
 
+    BFX_Error ret;
     if (!(bfx.flags & BFX_FLAG_REPL) && path) {
-        bfx_run_file(path, &bfx);
+        ret = bfx_run_file(path, &bfx);
     } else if ((bfx.flags & BFX_FLAG_REPL) && !path) {
-        bfx_run_repl(&bfx);
+        ret = bfx_run_repl(&bfx);
     } else {
         fprintf(stderr, "Error: Please provide a path or enable REPL mode.\n");
         print_usage(argv[0]);
@@ -181,7 +182,7 @@ int main(int argc, char* argv[]) {
     }
 
     bfx_free(&bfx);
-    return EXIT_SUCCESS;
+    return ret ? EXIT_FAILURE : EXIT_SUCCESS;
 }
 
 static BFX_Language get_language(const char* s) {
