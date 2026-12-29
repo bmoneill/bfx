@@ -74,8 +74,9 @@ set_target_properties(
 # Compiler definitions
 ADD_DEFINITIONS("-g")
 if(TEST)
-    target_compile_options(${LIBRARY_NAME} PRIVATE "-fprofile-arcs" "-ftest-coverage")
-    target_link_options(${LIBRARY_NAME} PRIVATE "-fprofile-arcs" "-ftest-coverage")
+    # Copy of the library with coverage and sanitizer flags, only used by the tests
+    add_library(${LIBRARY_NAME}_instrumented STATIC ${LIBRARY_PUBLIC_SRC})
+    target_link_libraries(${LIBRARY_NAME}_instrumented PUBLIC m bfx_instrumentation)
     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DTEST")
 endif()
 
