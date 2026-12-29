@@ -6,6 +6,7 @@
 #include "bfx.h"
 
 #include "interpret.h"
+#include "langs/util.h"
 
 #include <errno.h>
 #include <limits.h>
@@ -19,6 +20,7 @@
  */
 #define BFX_INITIAL_FILE_SIZE 4096
 
+static int bfx_check_blocks(const BFX*, size_t);
 static int bfx_load_file(BFX*, const char*);
 
 /**
@@ -98,11 +100,20 @@ BFX_Error bfx_run_file(const char* path, BFX* bfx) {
  *
  * This function continuously reads input from the user, appends it to the program,
  * and interprets the instructions until the user terminates the program.
+ * Lines are collected until all loops (and pbrain procedures) are closed. Input with mismatched
+ * brackets is discarded, and an error does not end the session.
+ *
+ * @param bfx Pointer to the BFX instance. It is freed before returning.
+ * @return BFX_SYNTAX_ERROR if the input ends inside a loop or procedure, BFX_SUCCESS if it ends
+ *         otherwise, or another error code if memory allocation fails.
  */
 BFX_Error bfx_run_repl(BFX* bfx) {
-    char* input;
-    bfx->program_size = bfx->input_max;
-    int ret           = BFX_SUCCESS;
+    char*  input;
+    size_t block_start = 0; // Start of the input that has not been interpreted yet
+    bfx->program_size  = bfx->input_max;
+    bfx->program_len   = 0;
+    bfx->ip            = 0;
+    int ret            = BFX_SUCCESS;
 
     if (!(bfx->program = (char*) malloc(bfx->program_size + 1))
         || !(input = (char*) malloc(bfx->program_size + 1))) {
@@ -118,19 +129,42 @@ BFX_Error bfx_run_repl(BFX* bfx) {
 
         size_t prog_len_old = bfx->program_len;
         bfx->program_len += strlen(input);
-        if (bfx->program_len > bfx->program_size) {
+        while (bfx->program_len >= bfx->program_size) {
             bfx->program_size *= 2;
-            if (!(bfx->program = realloc(bfx->program, bfx->program_size))) {
+            char* new_program = realloc(bfx->program, bfx->program_size);
+            if (!new_program) {
                 BFX_ERROR("Cannot reallocate memory for program storage.");
+                free(input);
+                bfx_free(bfx);
                 return BFX_RUNTIME_ERROR;
             }
+            bfx->program = new_program;
         }
 
         snprintf(bfx->program + prog_len_old, bfx->program_size - prog_len_old, "%s", input);
 
-        ret = bfx_interpret(bfx);
-        if (ret) {
-            break;
+        int blocks = bfx_check_blocks(bfx, block_start);
+        if (blocks > 0) {
+            continue;
+        }
+
+        if (blocks < 0) {
+            // Report the error, then remove the bad input before any of it runs
+            bfx_build_loops(bfx);
+            bfx->program_len = block_start;
+        } else {
+            // Errors are reported by the interpreter and do not end the session
+            bfx_interpret(bfx);
+        }
+        bfx->ip     = bfx->program_len;
+        block_start = bfx->program_len;
+    }
+
+    // Input ended inside a loop or procedure
+    if (block_start < bfx->program_len) {
+        if (!(ret = bfx_build_loops(bfx))) {
+            BFX_ERROR("Expected ')'");
+            ret = BFX_SYNTAX_ERROR;
         }
     }
 
@@ -138,6 +172,42 @@ BFX_Error bfx_run_repl(BFX* bfx) {
     input = NULL;
     bfx_free(bfx);
     return ret;
+}
+
+/**
+ * @brief Checks whether the loops and pbrain procedures in part of a program are closed.
+ *
+ * @param bfx Pointer to the BFX instance.
+ * @param start Index of the program to start checking from.
+ *
+ * @return Returns 1 if more input is needed to close a block, -1 if there is an unmatched ']'
+ *         (which further input cannot fix), or 0 otherwise.
+ */
+static int bfx_check_blocks(const BFX* bfx, size_t start) {
+    size_t depth        = 0;
+    bool   in_procedure = false;
+
+    for (size_t i = start; i < bfx->program_len; i++) {
+        if (bfx->program[i] == '[') {
+            depth++;
+        } else if (bfx->program[i] == ']') {
+            if (depth == 0) {
+                return -1;
+            }
+            depth--;
+        } else if (bfx->program[i] == '(' && bfx->lang == BFX_LANG_grin) {
+            // Brackets in a print string are not loops
+            while (i + 1 < bfx->program_len && bfx->program[i] != ')') {
+                i++;
+            }
+        } else if (bfx->program[i] == '(' && bfx->lang == BFX_LANG_pbrain) {
+            in_procedure = true;
+        } else if (bfx->program[i] == ')') {
+            in_procedure = false;
+        }
+    }
+
+    return depth > 0 || in_procedure;
 }
 
 /**

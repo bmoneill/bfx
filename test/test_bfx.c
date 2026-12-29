@@ -11,6 +11,17 @@ void setUp(void) {
 }
 void tearDown(void) {}
 
+#ifndef WIN32
+static BFX_Error run_repl(const char* input) {
+    clearerr(stdin); // A previous test may have reached EOF
+    WRITE_TO_STDIN(input);
+    REDIRECT_STDOUT;
+    BFX_Error ret = bfx_run_repl(&bfx);
+    RESTORE_STDOUT;
+    return ret;
+}
+#endif
+
 void test_bfx_init(void) {
     TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_init(&bfx));
 
@@ -133,5 +144,85 @@ void test_bfx_run_file_WherePathIsPipe(void) {
     TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, ret);
     TEST_ASSERT_EQUAL_STRING("A", stdout_buffer);
     bfx_free(&bfx);
+#endif
+}
+
+void test_bfx_run_repl_WhereLoopSpansLines(void) {
+#ifdef WIN32
+    TEST_IGNORE_MESSAGE(
+        "Test not supported on Windows due to lack of support for redirecting stdin");
+#else
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_init(&bfx));
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, run_repl("++++++++[\n>++++++++<-\n]>+.\n"));
+    TEST_ASSERT_EQUAL_STRING("> > > A> ", stdout_buffer);
+#endif
+}
+
+void test_bfx_run_repl_WhereLineHasUnmatchedBracket(void) {
+#ifdef WIN32
+    TEST_IGNORE_MESSAGE(
+        "Test not supported on Windows due to lack of support for redirecting stdin");
+#else
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_init(&bfx));
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, run_repl("+]\n++++++++[>++++++++<-]>+.\n"));
+    TEST_ASSERT_EQUAL_STRING("> > A> ", stdout_buffer);
+#endif
+}
+
+void test_bfx_run_repl_WhereInterpreterFails(void) {
+#ifdef WIN32
+    TEST_IGNORE_MESSAGE(
+        "Test not supported on Windows due to lack of support for redirecting stdin");
+#else
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_init(&bfx));
+    bfx.lang = BFX_LANG_UNKNOWN;
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, run_repl("+\n+\n"));
+    TEST_ASSERT_EQUAL_STRING("> > > ", stdout_buffer);
+#endif
+}
+
+void test_bfx_run_repl_WhereInputEndsInsideLoop(void) {
+#ifdef WIN32
+    TEST_IGNORE_MESSAGE(
+        "Test not supported on Windows due to lack of support for redirecting stdin");
+#else
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_init(&bfx));
+    TEST_ASSERT_EQUAL_INT(BFX_SYNTAX_ERROR, run_repl("+[\n"));
+#endif
+}
+
+void test_bfx_run_repl_WhereProgramExactlyFillsBuffer(void) {
+#ifdef WIN32
+    TEST_IGNORE_MESSAGE(
+        "Test not supported on Windows due to lack of support for redirecting stdin");
+#else
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_init(&bfx));
+    bfx.input_max = 9;
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, run_repl("+++++++\n."));
+    TEST_ASSERT_EQUAL_STRING("> > \a> ", stdout_buffer);
+#endif
+}
+
+void test_bfx_run_repl_WherePBrainProcedureSpansLines(void) {
+#ifdef WIN32
+    TEST_IGNORE_MESSAGE(
+        "Test not supported on Windows due to lack of support for redirecting stdin");
+#else
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_init(&bfx));
+    bfx.lang = BFX_LANG_pbrain;
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, run_repl("+++++++(\n.):\n"));
+    TEST_ASSERT_EQUAL_STRING("> > \a> ", stdout_buffer);
+#endif
+}
+
+void test_bfx_run_repl_WhereGrinStringHasBracket(void) {
+#ifdef WIN32
+    TEST_IGNORE_MESSAGE(
+        "Test not supported on Windows due to lack of support for redirecting stdin");
+#else
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_init(&bfx));
+    bfx.lang = BFX_LANG_grin;
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, run_repl("([)\n"));
+    TEST_ASSERT_EQUAL_STRING("> [\n> ", stdout_buffer);
 #endif
 }
