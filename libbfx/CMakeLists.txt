@@ -7,8 +7,9 @@ set(LIBRARY_VERSION_STRING 0.0)
 # C standard
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=c99 -pedantic -D_DEFAULT_SOURCE -D_BSD_SOURCE -D_XOPEN_SOURCE=700 -D_FILE_OFFSET_BITS=64")
 
-# Optimization
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -ffast-math")
+# Optimization. -ffast-math is left out so that Grin programs behave the same
+# whether they are interpreted or compiled.
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3")
 
 # Warnings
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -Wextra -Wpedantic -Werror")

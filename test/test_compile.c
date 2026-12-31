@@ -210,3 +210,28 @@ void test_bfx_compile_WhereOnlySharedLibraryExists(void) {
     TEST_ASSERT_NOT_EQUAL_INT(0, access(BINARY, F_OK));
 #endif
 }
+
+void test_bfx_compile_WhereBracketsAreUnmatched(void) {
+    const char* sources[] = { "[", "+]", "[[]" };
+    for (int i = 0; i < 3; i++) {
+        write_file(SOURCE_FILE, sources[i]);
+        TEST_ASSERT_EQUAL_INT(BFX_SYNTAX_ERROR, bfx_compile(SOURCE_FILE, BINARY, &bfx));
+        TEST_ASSERT_NOT_EQUAL_INT(0, access(BINARY, F_OK));
+    }
+}
+
+void test_bfx_compile_WhereBracketsAreUnmatchedInAWeaveThread(void) {
+    bfx.lang = BFX_LANG_weave;
+    write_file(SOURCE_FILE, "[;]");
+    TEST_ASSERT_EQUAL_INT(BFX_SYNTAX_ERROR, bfx_compile(SOURCE_FILE, BINARY, &bfx));
+}
+
+void test_bfx_compile_WhereBracketIsInAGrinString(void) {
+    bfx.lang = BFX_LANG_grin;
+    compile_source_and_run("([)", "", "[\n");
+}
+
+void test_bfx_compile_WhereBracketIsInSeparateInput(void) {
+    bfx.flags |= BFX_FLAG_SEPARATE_INPUT_AND_SOURCE;
+    compile_source_and_run(",.![", "", "[");
+}

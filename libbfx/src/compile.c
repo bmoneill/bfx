@@ -10,8 +10,12 @@
 
 #include "compile.h"
 #include "bfx.h"
+#include "langs/grin.h"
+#include "langs/util.h"
+#include "langs/weave.h"
 
 #include <errno.h>
+#include <limits.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -39,6 +43,7 @@
 #define BFX_SET_PROPERTY_UINT16_T(property, value) fprintf(output, "bfx.%s = %d;", property, value)
 
 static BFX_Error bfx_read_source(FILE*, char**, size_t*);
+static BFX_Error bfx_check_program(const BFX*, char*, size_t);
 static FILE*     bfx_open_tmp_file(char**);
 static void      bfx_write_program(FILE*, const BFX*, char*, size_t);
 static void      bfx_write_string(FILE*, const char*, size_t);
@@ -91,6 +96,12 @@ BFX_Error bfx_compile(const char* input_path, const char* output_path, BFX* bfx)
         return ret;
     }
 
+    // Without this, a program with unmatched brackets compiles and only fails when run
+    if ((ret = bfx_check_program(bfx, program, len))) {
+        free(program);
+        return ret;
+    }
+
     /*** Actual compilation ***/
     if (!(output = bfx_open_tmp_file(&tmp_path))) {
         BFX_ERROR("Failed to create temporary file");
@@ -131,6 +142,13 @@ static BFX_Error bfx_read_source(FILE* input, char** program, size_t* len) {
     while (buffer && (c = fgetc(input)) != EOF) {
         buffer[i++] = c;
 
+        // Instructions are indexed with an int
+        if (i > INT_MAX / 2) {
+            BFX_ERROR("Source is too large.");
+            free(buffer);
+            return BFX_RUNTIME_ERROR;
+        }
+
         if (i >= ceiling) {
             ceiling *= 2;
             char* grown = realloc(buffer, ceiling);
@@ -155,6 +173,49 @@ static BFX_Error bfx_read_source(FILE* input, char** program, size_t* len) {
     *program  = buffer;
     *len      = i;
     return BFX_SUCCESS;
+}
+
+/**
+ * @brief Checks that the brackets of a program match, as the interpreter would.
+ *
+ * @param bfx BFX configuration to use for compilation.
+ * @param program Source of the program, including any separate input.
+ * @param len Length of the source.
+ * @return BFX_Error The error code indicating the result of the operation.
+ */
+static BFX_Error bfx_check_program(const BFX* bfx, char* program, size_t len) {
+    BFX check         = { 0 };
+    check.lang        = bfx->lang;
+    check.tape_size   = bfx->tape_size;
+    check.program     = program;
+    check.program_len = len;
+
+    if (bfx->flags & BFX_FLAG_SEPARATE_INPUT_AND_SOURCE) {
+        char* separator = memchr(program, '!', len);
+        if (separator) {
+            check.program_len = separator - program;
+        }
+    }
+
+    BFX_Error ret;
+    switch (check.lang) {
+    case BFX_LANG_grin:
+        // Ignores brackets in print strings
+        ret = bfx_grin_init(&check);
+        bfx_grin_free(&check);
+        break;
+    case BFX_LANG_weave:
+        // Each thread has its own loops
+        ret = bfx_weave_init(&check);
+        bfx_weave_free(&check);
+        break;
+    default:
+        ret = bfx_build_loops(&check);
+        break;
+    }
+
+    free(check.loops);
+    return ret;
 }
 
 /**
