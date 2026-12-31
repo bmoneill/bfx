@@ -20,12 +20,13 @@
 /**
  * @brief Default compile flags to use when compiling generated C code.
  *
- * macOS does not support fully static binaries, so -static is left out there.
+ * macOS does not support fully static binaries, so -static is left out there. -ffast-math is not
+ * used, since it changes how floating point values compare (Grin).
  */
 #ifdef __APPLE__
-#define BFX_DEFAULT_COMPILE_FLAGS "-O3 -ffast-math"
+#define BFX_DEFAULT_COMPILE_FLAGS "-O3"
 #else
-#define BFX_DEFAULT_COMPILE_FLAGS "-O3 -s -ffast-math -static"
+#define BFX_DEFAULT_COMPILE_FLAGS "-O3 -s -static"
 #endif
 #endif
 
