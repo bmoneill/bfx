@@ -65,7 +65,9 @@ macro(Enable_Tests)
   # Coverage and sanitizer flags for the tests and the copy of the library they
   # link against. The libraries that get installed are not instrumented.
   add_library(bfx_instrumentation INTERFACE)
-  target_compile_options(bfx_instrumentation INTERFACE --coverage)
+  # Atomic counters, as brainfork and weave threads run the same code. Otherwise
+  # gcov can report negative counts, which gcovr rejects.
+  target_compile_options(bfx_instrumentation INTERFACE --coverage -fprofile-update=atomic)
   target_link_options(bfx_instrumentation INTERFACE --coverage)
   Enable_Sanitizers()
 endmacro()
