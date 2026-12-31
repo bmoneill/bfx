@@ -61,6 +61,23 @@ expect("missing file" 1 "" "*" nope.b)
 expect("unmatched bracket" 1 "" "*" unmatched.b)
 expect("REPL" 0 "+\n" "*" -r)
 expect("REPL with a path" 1 "" "*" -r plus.b)
+expect("REPL with separate input" 1 "" "*" -r -i)
+
+# Output that cannot be written, here because standard output is closed
+if(NOT CMAKE_HOST_WIN32)
+  foreach(args print_a --help)
+    execute_process(
+      COMMAND sh -c "\"$0\" ${args} >&-" "${BFX}"
+      WORKING_DIRECTORY "${WORK_DIR}"
+      ERROR_VARIABLE err
+      RESULT_VARIABLE result
+      TIMEOUT 10
+    )
+    if(NOT result STREQUAL 1)
+      message(SEND_ERROR "closed stdout (${args}): expected exit status 1, got ${result}\n${err}")
+    endif()
+  endforeach()
+endif()
 
 # Grin options
 expect("precision" 0 "" "1.00" -l grin -P 2 one.g)
