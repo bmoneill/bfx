@@ -4,6 +4,7 @@
     <a href="https://github.com/bmoneill/bfx/actions/workflows/ci-linux.yml"><img src="https://github.com/bmoneill/bfx/actions/workflows/ci-linux.yml/badge.svg?branch=main" alt="Linux CI status" /></a>
     <a href="https://github.com/bmoneill/bfx/actions/workflows/ci-macos.yml"><img src="https://github.com/bmoneill/bfx/actions/workflows/ci-macos.yml/badge.svg?branch=main" alt="macOS CI status" /></a>
     <a href="https://github.com/bmoneill/bfx/actions/workflows/ci-windows.yml"><img src="https://github.com/bmoneill/bfx/actions/workflows/ci-windows.yml/badge.svg?branch=main" alt="Windows CI status" /></a>
+    <a href="https://coveralls.io/github/bmoneill/bfx?branch=main"><img src="https://coveralls.io/repos/github/bmoneill/bfx/badge.svg?branch=main" alt="Coverage status" /></a>
     <a href="https://bmoneill.github.io/bfx"><img src="https://github.com/bmoneill/bfx/actions/workflows/doxygen.yml/badge.svg?branch=main" alt="Doxygen status" /></a>
     <a href="https://github.com/bmoneill/bfx/actions/workflows/clang-format.yml"><img src="https://github.com/bmoneill/bfx/actions/workflows/clang-format.yml/badge.svg?branch=main" alt="clang-format status" /></a>
 </div>
