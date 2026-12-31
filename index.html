@@ -195,17 +195,17 @@ Testing</h2>
 Extending</h2>
 <p>It is possible to add support for new languages pretty easily by following these steps:</p>
 <ol type="1">
-<li>Create a new source and header file for the language in <a href="libbfx/src/langs">libbfx/src/langs</a>.</li>
-<li>Implement the language using the conventional init and run functions and operations array (see <a href="libbfx/src/langs/brainfuck.c">libbfx/src/langs/brainfuck.c</a> and <a href="libbfx/src/langs/brainfuck.h">libbfx/src/langs/brainfuck.h</a>).</li>
-<li>Add the source and header files to <a href="libbfx/CMakeLists.txt">libbfx/CMakeLists.txt</a>.</li>
-<li>Add <span class="tt">BFX_LANG_name</span> to the <span class="tt">BFX_Language</span> enum in <a href="libbfx/src/bfx.h">libbfx/src/bfx.h</a>.</li>
-<li>Include the header and add a <span class="tt">BFX_LANG(name)</span> macro to the list in <a href="libbfx/src/interpret.c">libbfx/src/interpret.c</a>.</li>
-<li>Update <span class="tt">get_language()</span> in <a href="bfx/src/main.c">bfx/src/main.c</a>: add the language's name to the <span class="tt">langs</span> array, and increase the array size and loop bound to match.</li>
+<li>Create a new source and header file for the language in <a href="https://github.com/bmoneill/bfx/tree/main/libbfx/src/langs">libbfx/src/langs</a>.</li>
+<li>Implement the language using the conventional init and run functions and operations array (see <a href="https://github.com/bmoneill/bfx/blob/main/libbfx/src/langs/brainfuck.c">libbfx/src/langs/brainfuck.c</a> and <a href="https://github.com/bmoneill/bfx/blob/main/libbfx/src/langs/brainfuck.h">libbfx/src/langs/brainfuck.h</a>).</li>
+<li>Add the source and header files to <a href="https://github.com/bmoneill/bfx/blob/main/libbfx/CMakeLists.txt">libbfx/CMakeLists.txt</a>.</li>
+<li>Add <span class="tt">BFX_LANG_name</span> to the <span class="tt">BFX_Language</span> enum in <a href="https://github.com/bmoneill/bfx/blob/main/libbfx/src/bfx.h">libbfx/src/bfx.h</a>.</li>
+<li>Include the header and add a <span class="tt">BFX_LANG(name)</span> macro to the list in <a href="https://github.com/bmoneill/bfx/blob/main/libbfx/src/interpret.c">libbfx/src/interpret.c</a>.</li>
+<li>Update <span class="tt">get_language()</span> in <a href="https://github.com/bmoneill/bfx/blob/main/bfx/src/main.c">bfx/src/main.c</a>: add the language's name to the <span class="tt">langs</span> array, and increase the array size and loop bound to match.</li>
 </ol>
 <h2 class="doxsection"><a class="anchor" id="screenshots"></a>
 Screenshots</h2>
 <p><span class="tt">bfx</span> running <a href="https://brainfuck.org/sierpinski.b">sierpinski.b</a></p>
-<p><img src="https://oneill.sh/img/bfx-sierpinski.png" alt="bfx sierpinski" class="inline"/></p>
+<p><img src="https://oneill.sh/img/bfx-sierpinski.png" alt="bfx sierpinski" style="max-width: 100%;" class="inline"/></p>
 <h2 class="doxsection"><a class="anchor" id="further-reading"></a>
 Further Reading</h2>
 <ul>
@@ -217,7 +217,7 @@ Bugs</h2>
 <p>If you find a bug, submit an issue, PR, or email me with a description and/or patch.</p>
 <h2 class="doxsection"><a class="anchor" id="license"></a>
 License</h2>
-<p>Copyright (c) 2022-2026 Ben O'Neill <a href="#" onclick="location.href='mai'+'lto:'+'ben'+'@o'+'nei'+'ll'+'.sh'; return false;">ben@o<span class="obfuscator">.nosp@m.</span>neil<span class="obfuscator">.nosp@m.</span>l.sh</a>. This work is released under the terms of the MIT License. See [LICENSE](LICENSE) for the license terms. </p>
+<p>Copyright (c) 2022-2026 Ben O'Neill <a href="#" onclick="location.href='mai'+'lto:'+'ben'+'@o'+'nei'+'ll'+'.sh'; return false;">ben@o<span class="obfuscator">.nosp@m.</span>neil<span class="obfuscator">.nosp@m.</span>l.sh</a>. This work is released under the terms of the MIT License. See <a href="https://github.com/bmoneill/bfx/blob/main/LICENSE">LICENSE</a> for the license terms. </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->
