@@ -20,7 +20,10 @@
 #endif
 
 #ifndef BFX_PBRAIN_STACK_SIZE
-#define BFX_PBRAIN_STACK_SIZE 16
+/**
+ * @brief Maximum depth of nested procedure calls in the P-Brain language.
+ */
+#define BFX_PBRAIN_STACK_SIZE 256
 #endif
 
 /**

@@ -4,6 +4,8 @@
 #include "langs/brainfork.h"
 #include "util.c"
 
+#include <sched.h>
+
 void setUp(void) {}
 void tearDown(void) {}
 
@@ -65,4 +67,27 @@ void test_bfx_interpret_WhereLangDataHoldsFlagsForAnotherLanguage(void) {
     TEST_ASSERT_FALSE(bfx.flags & BFX_FLAG_LANG_DATA_FLAGS);
     bfx_interpret_free(&bfx);
     TEST_ASSERT_NULL(bfx.lang_data);
+}
+
+void test_bfx_op_brainfork_fork_WhereForkedThreadsHaveFinished(void) {
+    // Each child starts past the end of the program, so it exits at once
+    initialize("Y");
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_brainfork_init(&bfx));
+    BFX_BrainforkData* data = bfx.lang_data;
+    for (int i = 0; i < BFX_MAX_THREADS * 2; i++) {
+        TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_op_brainfork_fork(&bfx, NULL));
+
+        // Wait for the child, so that no more than one runs at a time
+        size_t running;
+        do {
+            sched_yield();
+            pthread_mutex_lock(&data->lock);
+            running = data->running;
+            pthread_mutex_unlock(&data->lock);
+        } while (running);
+    }
+
+    bfx.ip = bfx.program_len;
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_brainfork_run(&bfx));
+    bfx_brainfork_free(&bfx);
 }

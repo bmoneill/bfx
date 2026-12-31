@@ -83,3 +83,42 @@ void test_bfx_parse_ops_WithNonASCIIBytes(void) {
     TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_parse_ops(&bfx, ops));
     TEST_ASSERT_EQUAL_INT(2, op_count);
 }
+
+static int       op_line;
+static int       op_line_idx;
+
+static BFX_Error record_op(BFX* bfx, BFX_FileIndex* index) {
+    op_line     = index->line;
+    op_line_idx = index->line_idx;
+    return BFX_SUCCESS;
+}
+
+static BFX_Error jump_op(BFX* bfx, BFX_FileIndex* index) {
+    bfx->ip = 5;
+    return BFX_SUCCESS;
+}
+
+void test_bfx_parse_ops_WhereAnOpJumps(void) {
+    BFX_Error (*ops[128])(BFX*, BFX_FileIndex*) = { ['j'] = jump_op, ['x'] = record_op };
+    BFX         bfx                             = { 0 };
+    const char* program                         = "j\n\n\n ..x";
+    bfx.program                                 = (char*) program;
+    bfx.program_len                             = strlen(program);
+
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_parse_ops(&bfx, ops));
+    TEST_ASSERT_EQUAL_INT(4, op_line);
+    TEST_ASSERT_EQUAL_INT(4, op_line_idx);
+}
+
+void test_bfx_parse_ops_WhereExecutionStartsPartWayThrough(void) {
+    BFX_Error (*ops[128])(BFX*, BFX_FileIndex*) = { ['x'] = record_op };
+    BFX         bfx                             = { 0 };
+    const char* program                         = "..\n..x";
+    bfx.program                                 = (char*) program;
+    bfx.program_len                             = strlen(program);
+    bfx.ip                                      = 4;
+
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_parse_ops(&bfx, ops));
+    TEST_ASSERT_EQUAL_INT(2, op_line);
+    TEST_ASSERT_EQUAL_INT(3, op_line_idx);
+}

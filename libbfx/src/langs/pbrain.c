@@ -71,6 +71,8 @@ void bfx_pbrain_free(BFX* bfx) {
 /**
  * @brief Begin procedure definition (pbrain).
  *
+ * Defining an identifier that already has a procedure skips over the new definition.
+ *
  * @param bfx Pointer to the interpreter struct
  * @param idx Pointer to the file index struct
  */
@@ -78,23 +80,35 @@ BFX_Error bfx_op_pbrain_start_procedure(BFX* bfx, BFX_FileIndex* idx) {
     size_t          i;
     BFX_PBrainData* data = (BFX_PBrainData*) bfx->lang_data;
 
-    if (data->procedures_len >= BFX_PBRAIN_MAX_PROCEDURES) {
-        BFX_ERROR("Too many procedures.");
-        return BFX_STACK_OVERFLOW_ERROR;
+    for (i = bfx->ip; i < bfx->program_len && bfx->program[i] != ')'; i++) {
+    }
+    if (i >= bfx->program_len) {
+        BFX_ERROR("Expected ')'");
+        return BFX_SYNTAX_ERROR;
     }
 
-    data->procedures[data->procedures_len].start_idx  = bfx->ip;
-    data->procedures[data->procedures_len].identifier = bfx->tape[bfx->tp];
-    for (i = bfx->ip; i < bfx->program_len; i++) {
-        if (bfx->program[i] == ')') {
-            data->procedures[data->procedures_len].end_idx = i;
-            bfx->ip                                        = i;
-            data->procedures_len++;
-            return BFX_SUCCESS;
+    // As in the reference interpreter, the first definition of an identifier is kept
+    uint8_t identifier = bfx->tape[bfx->tp];
+    size_t  n;
+    for (n = 0; n < data->procedures_len; n++) {
+        if (data->procedures[n].identifier == identifier) {
+            break;
         }
     }
-    BFX_ERROR("Expected ')'");
-    return BFX_SYNTAX_ERROR;
+
+    if (n == data->procedures_len) {
+        if (data->procedures_len >= BFX_PBRAIN_MAX_PROCEDURES) {
+            BFX_ERROR("Too many procedures.");
+            return BFX_STACK_OVERFLOW_ERROR;
+        }
+        data->procedures[n].identifier = identifier;
+        data->procedures[n].start_idx  = bfx->ip;
+        data->procedures[n].end_idx    = i;
+        data->procedures_len++;
+    }
+
+    bfx->ip = i;
+    return BFX_SUCCESS;
 }
 
 /**

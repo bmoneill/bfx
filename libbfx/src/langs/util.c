@@ -99,6 +99,26 @@ BFX_Error bfx_build_loops(BFX* bfx) {
 }
 
 /**
+ * @brief Sets the line and column of an index to those of a position in the program.
+ *
+ * @param bfx The BFX instance holding the program.
+ * @param index Index to update.
+ * @param ip Position in the program. Positions past the end are treated as the last character.
+ */
+static void bfx_locate(const BFX* bfx, BFX_FileIndex* index, size_t ip) {
+    index->line     = 1;
+    index->line_idx = 0;
+    for (size_t i = 0; i <= ip && i < bfx->program_len; i++) {
+        if (bfx->program[i] == '\n') {
+            index->line++;
+            index->line_idx = 0;
+        } else {
+            index->line_idx++;
+        }
+    }
+}
+
+/**
  * @brief Executes operations on the BFX instance.
  *
  * @param bfx The BFX instance to run
@@ -111,6 +131,11 @@ BFX_Error bfx_parse_ops(BFX* bfx, BFX_Error (*ops[128])(BFX*, BFX_FileIndex*)) {
     idx.line_idx = 0;
     idx.line     = 1;
 
+    // Execution may start part way through, as in the REPL or a forked thread
+    if (bfx->ip > 0) {
+        bfx_locate(bfx, &idx, bfx->ip - 1);
+    }
+
     while ((size_t) bfx->ip < bfx->program_len) {
         if (bfx->program[bfx->ip] == '\n') {
             idx.line++;
@@ -122,9 +147,16 @@ BFX_Error bfx_parse_ops(BFX* bfx, BFX_Error (*ops[128])(BFX*, BFX_FileIndex*)) {
         // Non-ASCII bytes are never instructions, and would index outside of the map
         unsigned char op = (unsigned char) bfx->program[bfx->ip];
         if (op < 128 && ops[op]) {
-            int ret = ops[op](bfx, &idx);
+            int           ip     = bfx->ip;
+            BFX_FileIndex before = idx;
+            int           ret    = ops[op](bfx, &idx);
             switch (ret) {
             case BFX_SUCCESS:
+                // Loops update the position themselves. Other jumps, such as procedure
+                // calls and print strings, only move the instruction pointer.
+                if (bfx->ip != ip && idx.line == before.line && idx.line_idx == before.line_idx) {
+                    bfx_locate(bfx, &idx, bfx->ip);
+                }
                 break;
             case BFX_SYNTAX_ERROR:
                 fprintf(stderr, "libbfx: Error (%d,%d): Syntax error.\n", idx.line, idx.line_idx);

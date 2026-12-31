@@ -13,6 +13,7 @@
 #include <ctype.h>
 #include <limits.h>
 #include <math.h>
+#include <string.h>
 
 #define BFX_GRIN_DATA ((BFX_GrinData*) bfx->lang_data)
 // Convert an angle argument from the current unit to radians
@@ -21,6 +22,7 @@
 #define BFX_FROM_RADIANS(a) ((BFX_GRIN_DATA->unit == BFX_GRIN_DEG) ? ((a) / M_PI * 180.0) : (a))
 
 static BFX_Error bfx_grin_build_loops(BFX*);
+static int       bfx_grin_to_int(double);
 
 /**
  * @brief Initialize the Grin interpreter
@@ -189,6 +191,35 @@ static BFX_Error bfx_grin_build_loops(BFX* bfx) {
 }
 
 /**
+ * @brief Converts a cell or register value to an int, for any value.
+ *
+ * Converting NaN or an out of range value with a cast is undefined behaviour.
+ *
+ * @param value Value to convert.
+ * @return The value truncated toward zero, saturated to INT_MIN or INT_MAX, or 0 for NaN.
+ */
+static int bfx_grin_to_int(double value) {
+    // The bits are tested because -ffast-math lets the compiler assume there is no NaN
+    uint64_t bits;
+    memcpy(&bits, &value, sizeof(bits));
+    uint64_t exponent = bits & UINT64_C(0x7ff0000000000000);
+    if (exponent == UINT64_C(0x7ff0000000000000)) {
+        if (bits & UINT64_C(0x000fffffffffffff)) {
+            return 0; // NaN
+        }
+        return bits >> 63 ? INT_MIN : INT_MAX; // Infinity
+    }
+
+    if (value >= (double) INT_MAX) {
+        return INT_MAX;
+    }
+    if (value <= (double) INT_MIN) {
+        return INT_MIN;
+    }
+    return (int) value;
+}
+
+/**
  * @brief Increment value at tape pointer (Grin).
  */
 BFX_Error bfx_op_grin_inc_t(BFX* bfx, BFX_FileIndex* index) {
@@ -252,7 +283,7 @@ BFX_Error bfx_op_grin_loop_end(BFX* bfx, BFX_FileIndex* index) {
  * @brief Output current cell as ASCII character (Grin)
  */
 BFX_Error bfx_op_grin_putchar_ascii(BFX* bfx, BFX_FileIndex* index) {
-    putchar((char) BFX_GRIN_DATA->tape[bfx->tp]);
+    putchar((unsigned char) bfx_grin_to_int(BFX_GRIN_DATA->tape[bfx->tp]));
     return BFX_SUCCESS;
 }
 
@@ -266,9 +297,23 @@ BFX_Error bfx_op_grin_putchar_number(BFX* bfx, BFX_FileIndex* index) {
 
 /**
  * @brief Set current cell to inputted ASCII character (Grin)
+ *
+ * At the end of input, the cell is changed as bfx->eof_behavior says.
  */
 BFX_Error bfx_op_grin_getchar_ascii(BFX* bfx, BFX_FileIndex* index) {
-    BFX_GRIN_DATA->tape[bfx->tp] = getchar();
+    int c = getchar();
+
+    if (c == EOF) {
+        bfx->receiving = false;
+    }
+
+    if (bfx->receiving) {
+        BFX_GRIN_DATA->tape[bfx->tp] = c;
+    } else if (bfx->eof_behavior == BFX_EOF_BEHAVIOR_ZERO) {
+        BFX_GRIN_DATA->tape[bfx->tp] = 0;
+    } else if (bfx->eof_behavior == BFX_EOF_BEHAVIOR_DECREMENT) {
+        BFX_GRIN_DATA->tape[bfx->tp]--;
+    }
     return BFX_SUCCESS;
 }
 
@@ -280,7 +325,8 @@ BFX_Error bfx_op_grin_getchar_number(BFX* bfx, BFX_FileIndex* index) {
     int  c, i = 0;
     bool truncated = false;
     while ((c = fgetc(stdin)) != EOF) {
-        if (!isdigit(c) && c != '.') {
+        // A minus sign is only part of the number if it comes first
+        if (!isdigit(c) && c != '.' && !(c == '-' && i == 0)) {
             break;
         }
         if (i < (int) sizeof(s) - 1) {
@@ -297,7 +343,7 @@ BFX_Error bfx_op_grin_getchar_number(BFX* bfx, BFX_FileIndex* index) {
                 index->line_idx);
     }
 
-    if (i > 0) {
+    if (i > 0 && !(i == 1 && s[0] == '-')) {
         s[i]                         = '\0';
         BFX_GRIN_DATA->tape[bfx->tp] = atof(s);
     }
@@ -308,7 +354,7 @@ BFX_Error bfx_op_grin_getchar_number(BFX* bfx, BFX_FileIndex* index) {
  * @brief Print register as ASCII character (Grin)
  */
 BFX_Error bfx_op_grin_putchar_register_ascii(BFX* bfx, BFX_FileIndex* index) {
-    putchar((char) BFX_GRIN_DATA->reg);
+    putchar((unsigned char) bfx_grin_to_int(BFX_GRIN_DATA->reg));
     return BFX_SUCCESS;
 }
 
@@ -435,7 +481,7 @@ BFX_Error bfx_op_grin_round(BFX* bfx, BFX_FileIndex* index) {
  */
 BFX_Error bfx_op_grin_nand(BFX* bfx, BFX_FileIndex* index) {
     BFX_GRIN_DATA->tape[bfx->tp]
-        = ~(((int) BFX_GRIN_DATA->tape[bfx->tp]) & ((int) BFX_GRIN_DATA->reg));
+        = ~(bfx_grin_to_int(BFX_GRIN_DATA->tape[bfx->tp]) & bfx_grin_to_int(BFX_GRIN_DATA->reg));
     return BFX_SUCCESS;
 }
 
@@ -444,7 +490,7 @@ BFX_Error bfx_op_grin_nand(BFX* bfx, BFX_FileIndex* index) {
  */
 BFX_Error bfx_op_grin_or(BFX* bfx, BFX_FileIndex* index) {
     BFX_GRIN_DATA->tape[bfx->tp]
-        = ((int) BFX_GRIN_DATA->tape[bfx->tp]) | ((int) BFX_GRIN_DATA->reg);
+        = bfx_grin_to_int(BFX_GRIN_DATA->tape[bfx->tp]) | bfx_grin_to_int(BFX_GRIN_DATA->reg);
     return BFX_SUCCESS;
 }
 
@@ -452,7 +498,7 @@ BFX_Error bfx_op_grin_or(BFX* bfx, BFX_FileIndex* index) {
  * @brief NOT current cell value (Grin)
  */
 BFX_Error bfx_op_grin_not(BFX* bfx, BFX_FileIndex* index) {
-    BFX_GRIN_DATA->tape[bfx->tp] = ~((int) BFX_GRIN_DATA->tape[bfx->tp]);
+    BFX_GRIN_DATA->tape[bfx->tp] = ~bfx_grin_to_int(BFX_GRIN_DATA->tape[bfx->tp]);
     return BFX_SUCCESS;
 }
 
@@ -611,11 +657,12 @@ BFX_Error bfx_op_grin_log(BFX* bfx, BFX_FileIndex* index) {
  * @brief Jump n instructions, n=register value (Grin)
  */
 BFX_Error bfx_op_grin_jump(BFX* bfx, BFX_FileIndex* index) {
-    if (BFX_GRIN_DATA->reg >= INT_MAX - bfx->ip) {
+    int distance = bfx_grin_to_int(BFX_GRIN_DATA->reg);
+    if (distance >= INT_MAX - bfx->ip) {
         // Too far to fit in the instruction pointer: jump to the end of the program
         bfx->ip = bfx->program_len;
-    } else if (BFX_GRIN_DATA->reg > 0) {
-        bfx->ip += BFX_GRIN_DATA->reg;
+    } else if (distance > 0) {
+        bfx->ip += distance;
     }
     return BFX_SUCCESS;
 }
