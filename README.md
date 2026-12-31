@@ -132,22 +132,22 @@ first with `git submodule update --init`.
 It is possible to add support for new languages pretty easily by following these
 steps:
 
-1. Create a new source and header file for the language in [libbfx/src/langs](libbfx/src/langs).
+1. Create a new source and header file for the language in [libbfx/src/langs](https://github.com/bmoneill/bfx/tree/main/libbfx/src/langs).
 2. Implement the language using the conventional init and run functions and
-   operations array (see [libbfx/src/langs/brainfuck.c](libbfx/src/langs/brainfuck.c)
-   and [libbfx/src/langs/brainfuck.h](libbfx/src/langs/brainfuck.h)).
-3. Add the source and header files to [libbfx/CMakeLists.txt](libbfx/CMakeLists.txt).
-4. Add `BFX_LANG_name` to the `BFX_Language` enum in [libbfx/src/bfx.h](libbfx/src/bfx.h).
+   operations array (see [libbfx/src/langs/brainfuck.c](https://github.com/bmoneill/bfx/blob/main/libbfx/src/langs/brainfuck.c)
+   and [libbfx/src/langs/brainfuck.h](https://github.com/bmoneill/bfx/blob/main/libbfx/src/langs/brainfuck.h)).
+3. Add the source and header files to [libbfx/CMakeLists.txt](https://github.com/bmoneill/bfx/blob/main/libbfx/CMakeLists.txt).
+4. Add `BFX_LANG_name` to the `BFX_Language` enum in [libbfx/src/bfx.h](https://github.com/bmoneill/bfx/blob/main/libbfx/src/bfx.h).
 5. Include the header and add a `BFX_LANG(name)` macro to the list in
-   [libbfx/src/interpret.c](libbfx/src/interpret.c).
-6. Update `get_language()` in [bfx/src/main.c](bfx/src/main.c): add the language's
+   [libbfx/src/interpret.c](https://github.com/bmoneill/bfx/blob/main/libbfx/src/interpret.c).
+6. Update `get_language()` in [bfx/src/main.c](https://github.com/bmoneill/bfx/blob/main/bfx/src/main.c): add the language's
    name to the `langs` array, and increase the array size and loop bound to match.
 
 ## Screenshots
 
 `bfx` running [sierpinski.b](https://brainfuck.org/sierpinski.b)
 
-![bfx sierpinski](https://oneill.sh/img/bfx-sierpinski.png)
+<img src="https://oneill.sh/img/bfx-sierpinski.png" alt="bfx sierpinski" style="max-width: 100%;" />
 
 ## Further Reading
 
@@ -161,4 +161,4 @@ If you find a bug, submit an issue, PR, or email me with a description and/or pa
 ## License
 
 Copyright (c) 2022-2026 Ben O'Neill <ben@oneill.sh>. This work is released under
-the terms of the MIT License. See [LICENSE](LICENSE) for the license terms.
+the terms of the MIT License. See [LICENSE](https://github.com/bmoneill/bfx/blob/main/LICENSE) for the license terms.
