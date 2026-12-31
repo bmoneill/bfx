@@ -1,7 +1,8 @@
 var searchData=
 [
-  ['unit_0',['unit',['../structBFX__GrinData.html#a8ed220373d0ccf3cfc6013481a08904e',1,'BFX_GrinData']]],
-  ['usage_1',['Usage',['../index.html#usage',1,'']]],
-  ['util_2ec_2',['util.c',['../util_8c.html',1,'']]],
-  ['util_2eh_3',['util.h',['../util_8h.html',1,'']]]
+  ['screenshots_0',['Screenshots',['../index.html#screenshots',1,'']]],
+  ['stack_1',['stack',['../structBFX__PBrainData.html#a6dabad0f18cb662044670fe22e2640ae',1,'BFX_PBrainData']]],
+  ['stack_5ftop_2',['stack_top',['../structBFX__PBrainData.html#af32bd1d18e67ac21e1cee86c7f08b47b',1,'BFX_PBrainData']]],
+  ['start_3',['start',['../structBFX__Block.html#a28b0761c88c7cc8b5013fcad3aafc88a',1,'BFX_Block']]],
+  ['start_5fidx_4',['start_idx',['../structBFX__PBrainProcedure.html#a65c9172596be2d2c8669f8fc018905e2',1,'BFX_PBrainProcedure']]]
 ];

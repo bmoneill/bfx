@@ -1,8 +1,8 @@
 var searchData=
 [
-  ['reading_0',['Further Reading',['../index.html#further-reading',1,'']]],
-  ['readme_2emd_1',['README.md',['../README_8md.html',1,'']]],
-  ['receiving_2',['receiving',['../structBFX.html#a3264ca17406556a54abe56667f2c8611',1,'BFX']]],
-  ['reg_3',['reg',['../structBFX__GrinData.html#a6fcd40dd2daca2f4560378c3cddc5cd6',1,'BFX_GrinData']]],
-  ['requirements_4',['Requirements',['../index.html#requirements',1,'']]]
+  ['of_20contents_0',['Table of Contents',['../index.html#table-of-contents',1,'']]],
+  ['ops_1',['ops',['../structBFX__WeaveWrapper.html#afe0bf8101aba09745e9ab87a3294fb38',1,'BFX_WeaveWrapper']]],
+  ['options_2',['Options',['../index.html#compiler-options',1,'Compiler Options'],['../index.html#general-interpreter-options',1,'General Interpreter Options'],['../index.html#other-options',1,'Other Options']]],
+  ['other_20options_3',['Other Options',['../index.html#other-options',1,'']]],
+  ['overview_4',['Overview',['../index.html#overview',1,'']]]
 ];

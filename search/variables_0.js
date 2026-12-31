@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['bfx_0',['bfx',['../structBFX__WeaveWrapper.html#ab1d64f52863a631c7f689f0ad444184d',1,'BFX_WeaveWrapper']]]
+  ['all_5ffinished_0',['all_finished',['../structBFX__BrainforkData.html#a54508b9ee4f7ebeda848449295138ad9',1,'BFX_BrainforkData']]]
 ];

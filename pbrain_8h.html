@@ -107,7 +107,8 @@ Data Structures</h2></td></tr>
 Macros</h2></td></tr>
 <tr class="memitem:a9e65b27108cfc6cc924b8fd4ae25bd80" id="r_a9e65b27108cfc6cc924b8fd4ae25bd80"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e65b27108cfc6cc924b8fd4ae25bd80">BFX_PBRAIN_MAX_PROCEDURES</a>&#160;&#160;&#160;256</td></tr>
 <tr class="memdesc:a9e65b27108cfc6cc924b8fd4ae25bd80"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum number of procedures allowed in the P-Brain language.  <br /></td></tr>
-<tr class="memitem:a88d810e83737081711d1f1680ed69f11" id="r_a88d810e83737081711d1f1680ed69f11"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88d810e83737081711d1f1680ed69f11">BFX_PBRAIN_STACK_SIZE</a>&#160;&#160;&#160;16</td></tr>
+<tr class="memitem:a88d810e83737081711d1f1680ed69f11" id="r_a88d810e83737081711d1f1680ed69f11"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88d810e83737081711d1f1680ed69f11">BFX_PBRAIN_STACK_SIZE</a>&#160;&#160;&#160;256</td></tr>
+<tr class="memdesc:a88d810e83737081711d1f1680ed69f11"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum depth of nested procedure calls in the P-Brain language.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -151,10 +152,12 @@ Functions</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define BFX_PBRAIN_STACK_SIZE&#160;&#160;&#160;16</td>
+          <td class="memname">#define BFX_PBRAIN_STACK_SIZE&#160;&#160;&#160;256</td>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Maximum depth of nested procedure calls in the P-Brain language. </p>
 
 </div>
 </div>
@@ -225,6 +228,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Begin procedure definition (pbrain). </p>
+<p>Defining an identifier that already has a procedure skips over the new definition.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">bfx</td><td>Pointer to the interpreter struct </td></tr>

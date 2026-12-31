@@ -183,7 +183,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Run the Brainfork interpreter. </p>
-<p>This function runs the program and then joins every thread it forked, including threads forked by other child threads.</p>
+<p>This function runs the program and then waits for every thread it forked, including threads forked by other child threads.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">bfx</td><td>Pointer to the interpreter struct </td></tr>

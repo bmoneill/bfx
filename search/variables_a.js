@@ -1,4 +1,7 @@
 var searchData=
 [
-  ['unit_0',['unit',['../structBFX__GrinData.html#a8ed220373d0ccf3cfc6013481a08904e',1,'BFX_GrinData']]]
+  ['stack_0',['stack',['../structBFX__PBrainData.html#a6dabad0f18cb662044670fe22e2640ae',1,'BFX_PBrainData']]],
+  ['stack_5ftop_1',['stack_top',['../structBFX__PBrainData.html#af32bd1d18e67ac21e1cee86c7f08b47b',1,'BFX_PBrainData']]],
+  ['start_2',['start',['../structBFX__Block.html#a28b0761c88c7cc8b5013fcad3aafc88a',1,'BFX_Block']]],
+  ['start_5fidx_3',['start_idx',['../structBFX__PBrainProcedure.html#a65c9172596be2d2c8669f8fc018905e2',1,'BFX_PBrainProcedure']]]
 ];

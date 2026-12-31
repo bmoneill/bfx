@@ -99,6 +99,7 @@ $(function(){initNavTree('grin_8c.html','',''); });
 <code>#include &lt;ctype.h&gt;</code><br />
 <code>#include &lt;limits.h&gt;</code><br />
 <code>#include &lt;math.h&gt;</code><br />
+<code>#include &lt;string.h&gt;</code><br />
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
@@ -227,7 +228,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">((<a class="code hl_define" href="#a895ff2a4843d2af4f23da05715baad97">BFX_GRIN_DATA</a>-&gt;unit == <a class="code hl_enumvalue" href="grin_8h.html#adc03533c66574e4a3ac43bf342c10db2a13736619f9dcf2250b910394cced5c9e">BFX_GRIN_DEG</a>) ? ((a) / M_PI * 180.0) : (a))</div>
-<div class="ttc" id="agrin_8c_html_a895ff2a4843d2af4f23da05715baad97"><div class="ttname"><a href="#a895ff2a4843d2af4f23da05715baad97">BFX_GRIN_DATA</a></div><div class="ttdeci">#define BFX_GRIN_DATA</div><div class="ttdef"><b>Definition</b> grin.c:17</div></div>
+<div class="ttc" id="agrin_8c_html_a895ff2a4843d2af4f23da05715baad97"><div class="ttname"><a href="#a895ff2a4843d2af4f23da05715baad97">BFX_GRIN_DATA</a></div><div class="ttdeci">#define BFX_GRIN_DATA</div><div class="ttdef"><b>Definition</b> grin.c:18</div></div>
 <div class="ttc" id="agrin_8h_html_adc03533c66574e4a3ac43bf342c10db2a13736619f9dcf2250b910394cced5c9e"><div class="ttname"><a href="grin_8h.html#adc03533c66574e4a3ac43bf342c10db2a13736619f9dcf2250b910394cced5c9e">BFX_GRIN_DEG</a></div><div class="ttdeci">@ BFX_GRIN_DEG</div><div class="ttdoc">Degrees.</div><div class="ttdef"><b>Definition</b> grin.h:15</div></div>
 </div><!-- fragment -->
 </div>
@@ -624,6 +625,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Set current cell to inputted ASCII character (Grin) </p>
+<p>At the end of input, the cell is changed as bfx-&gt;eof_behavior says. </p>
 
 </div>
 </div>

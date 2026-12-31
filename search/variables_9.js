@@ -1,9 +1,6 @@
 var searchData=
 [
-  ['tape_0',['tape',['../structBFX.html#a091cde5ad19dbc06ffb9ac21812cbd3b',1,'BFX::tape'],['../structBFX__GrinData.html#a04ca823b1d49d89ae9bec554c5a783c6',1,'BFX_GrinData::tape']]],
-  ['tape_5fsize_1',['tape_size',['../structBFX.html#adf0a478d19f3a8c2e62619ed3f2aaca7',1,'BFX']]],
-  ['thread_5fcount_2',['thread_count',['../structBFX__BrainforkData.html#a5c106e0816fd7534cf350f800fdb52e0',1,'BFX_BrainforkData']]],
-  ['threadcount_3',['threadCount',['../structBFX__WeaveData.html#aa3d4ba3c2580e5a81b1d4c251bb0518c',1,'BFX_WeaveData']]],
-  ['threads_4',['threads',['../structBFX__BrainforkData.html#a3915e351dcaa8dff18707e413515f677',1,'BFX_BrainforkData::threads'],['../structBFX__WeaveData.html#a7c0d75c46688c2f3116076ab5cd4fc87',1,'BFX_WeaveData::threads']]],
-  ['tp_5',['tp',['../structBFX.html#a4f466cf6e42f999ca3cd72e6e7deab40',1,'BFX']]]
+  ['receiving_0',['receiving',['../structBFX.html#a3264ca17406556a54abe56667f2c8611',1,'BFX']]],
+  ['reg_1',['reg',['../structBFX__GrinData.html#a6fcd40dd2daca2f4560378c3cddc5cd6',1,'BFX_GrinData']]],
+  ['running_2',['running',['../structBFX__BrainforkData.html#a5908d8b5deb41adb87f6cfe656e01139',1,'BFX_BrainforkData']]]
 ];

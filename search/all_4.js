@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['general_20interpreter_20options_0',['General Interpreter Options',['../index.html#general-interpreter-options',1,'']]],
-  ['grin_2ec_1',['grin.c',['../grin_8c.html',1,'']]],
-  ['grin_2eh_2',['grin.h',['../grin_8h.html',1,'']]]
+  ['finished_0',['finished',['../structBFX__BrainforkData.html#aa72bba7ba6cf86dc4073d45b95c31ccd',1,'BFX_BrainforkData']]],
+  ['flags_1',['flags',['../structBFX.html#a1e87af3c18a2fd36c61faf89949bdc3f',1,'BFX']]],
+  ['further_20reading_2',['Further Reading',['../index.html#further-reading',1,'']]]
 ];

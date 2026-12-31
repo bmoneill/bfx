@@ -100,18 +100,38 @@ $(function(){initNavTree('structBFX__BrainforkData.html','',''); });
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Data Fields</h2></td></tr>
-<tr class="memitem:a3915e351dcaa8dff18707e413515f677" id="r_a3915e351dcaa8dff18707e413515f677"><td class="memItemLeft" align="right" valign="top">pthread_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3915e351dcaa8dff18707e413515f677">threads</a> [128]</td></tr>
-<tr class="memdesc:a3915e351dcaa8dff18707e413515f677"><td class="mdescLeft">&#160;</td><td class="mdescRight">Threads.  <br /></td></tr>
-<tr class="memitem:a5c106e0816fd7534cf350f800fdb52e0" id="r_a5c106e0816fd7534cf350f800fdb52e0"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5c106e0816fd7534cf350f800fdb52e0">thread_count</a></td></tr>
-<tr class="memdesc:a5c106e0816fd7534cf350f800fdb52e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of threads.  <br /></td></tr>
+<tr class="memitem:a5908d8b5deb41adb87f6cfe656e01139" id="r_a5908d8b5deb41adb87f6cfe656e01139"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5908d8b5deb41adb87f6cfe656e01139">running</a></td></tr>
+<tr class="memdesc:a5908d8b5deb41adb87f6cfe656e01139"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of threads that have not finished.  <br /></td></tr>
+<tr class="memitem:aa72bba7ba6cf86dc4073d45b95c31ccd" id="r_aa72bba7ba6cf86dc4073d45b95c31ccd"><td class="memItemLeft" align="right" valign="top">pthread_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa72bba7ba6cf86dc4073d45b95c31ccd">finished</a></td></tr>
+<tr class="memdesc:aa72bba7ba6cf86dc4073d45b95c31ccd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Last thread to finish, which has not been joined yet.  <br /></td></tr>
+<tr class="memitem:ad98859acd0e452abed23ccf3c657c79a" id="r_ad98859acd0e452abed23ccf3c657c79a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad98859acd0e452abed23ccf3c657c79a">has_finished</a></td></tr>
+<tr class="memdesc:ad98859acd0e452abed23ccf3c657c79a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether finished holds a thread.  <br /></td></tr>
 <tr class="memitem:a0abaf4b5d42c4e5d19190035fade3599" id="r_a0abaf4b5d42c4e5d19190035fade3599"><td class="memItemLeft" align="right" valign="top">pthread_mutex_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0abaf4b5d42c4e5d19190035fade3599">lock</a></td></tr>
-<tr class="memdesc:a0abaf4b5d42c4e5d19190035fade3599"><td class="mdescLeft">&#160;</td><td class="mdescRight">Guards the thread table and error code.  <br /></td></tr>
+<tr class="memdesc:a0abaf4b5d42c4e5d19190035fade3599"><td class="mdescLeft">&#160;</td><td class="mdescRight">Guards all other fields.  <br /></td></tr>
+<tr class="memitem:a54508b9ee4f7ebeda848449295138ad9" id="r_a54508b9ee4f7ebeda848449295138ad9"><td class="memItemLeft" align="right" valign="top">pthread_cond_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a54508b9ee4f7ebeda848449295138ad9">all_finished</a></td></tr>
+<tr class="memdesc:a54508b9ee4f7ebeda848449295138ad9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Signalled when no threads are running.  <br /></td></tr>
 <tr class="memitem:a0728b3e222d48cb182f9c19010b85a4c" id="r_a0728b3e222d48cb182f9c19010b85a4c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="bfx_8h.html#a61145585bc31fa07ef43caaabca078cd">BFX_Error</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0728b3e222d48cb182f9c19010b85a4c">error</a></td></tr>
 <tr class="memdesc:a0728b3e222d48cb182f9c19010b85a4c"><td class="mdescLeft">&#160;</td><td class="mdescRight">First error returned by a child thread.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Data structure for managing Brainfork threads. </p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Field Documentation</h2>
+<a id="a54508b9ee4f7ebeda848449295138ad9" name="a54508b9ee4f7ebeda848449295138ad9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a54508b9ee4f7ebeda848449295138ad9">&#9670;&#160;</a></span>all_finished</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">pthread_cond_t all_finished</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Signalled when no threads are running. </p>
+
+</div>
+</div>
 <a id="a0728b3e222d48cb182f9c19010b85a4c" name="a0728b3e222d48cb182f9c19010b85a4c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0728b3e222d48cb182f9c19010b85a4c">&#9670;&#160;</a></span>error</h2>
 
@@ -128,6 +148,38 @@ Data Fields</h2></td></tr>
 
 </div>
 </div>
+<a id="aa72bba7ba6cf86dc4073d45b95c31ccd" name="aa72bba7ba6cf86dc4073d45b95c31ccd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa72bba7ba6cf86dc4073d45b95c31ccd">&#9670;&#160;</a></span>finished</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">pthread_t finished</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Last thread to finish, which has not been joined yet. </p>
+
+</div>
+</div>
+<a id="ad98859acd0e452abed23ccf3c657c79a" name="ad98859acd0e452abed23ccf3c657c79a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad98859acd0e452abed23ccf3c657c79a">&#9670;&#160;</a></span>has_finished</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool has_finished</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Whether finished holds a thread. </p>
+
+</div>
+</div>
 <a id="a0abaf4b5d42c4e5d19190035fade3599" name="a0abaf4b5d42c4e5d19190035fade3599"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0abaf4b5d42c4e5d19190035fade3599">&#9670;&#160;</a></span>lock</h2>
 
@@ -140,39 +192,23 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Guards the thread table and error code. </p>
+<p>Guards all other fields. </p>
 
 </div>
 </div>
-<a id="a5c106e0816fd7534cf350f800fdb52e0" name="a5c106e0816fd7534cf350f800fdb52e0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5c106e0816fd7534cf350f800fdb52e0">&#9670;&#160;</a></span>thread_count</h2>
+<a id="a5908d8b5deb41adb87f6cfe656e01139" name="a5908d8b5deb41adb87f6cfe656e01139"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5908d8b5deb41adb87f6cfe656e01139">&#9670;&#160;</a></span>running</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">size_t thread_count</td>
+          <td class="memname">size_t running</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Number of threads. </p>
-
-</div>
-</div>
-<a id="a3915e351dcaa8dff18707e413515f677" name="a3915e351dcaa8dff18707e413515f677"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3915e351dcaa8dff18707e413515f677">&#9670;&#160;</a></span>threads</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">pthread_t threads[128]</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Threads. </p>
+<p>Number of threads that have not finished. </p>
 
 </div>
 </div>
