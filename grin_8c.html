@@ -114,6 +114,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:ac89a492005ebb1943430e5350b213a33"><td class="mdescLeft">&#160;</td><td class="mdescRight">Run the Grin interpreter.  <br /></td></tr>
 <tr class="memitem:ab4880c9d9963e8e801b1fe998ab87f0b" id="r_ab4880c9d9963e8e801b1fe998ab87f0b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab4880c9d9963e8e801b1fe998ab87f0b">bfx_grin_free</a> (<a class="el" href="structBFX.html">BFX</a> *bfx)</td></tr>
 <tr class="memdesc:ab4880c9d9963e8e801b1fe998ab87f0b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release the Grin language data.  <br /></td></tr>
+<tr class="memitem:ae30e84439bf77db809e1a3454e961696" id="r_ae30e84439bf77db809e1a3454e961696"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae30e84439bf77db809e1a3454e961696">bfx_grin_string_continues</a> (const <a class="el" href="structBFX.html">BFX</a> *bfx, char c)</td></tr>
+<tr class="memdesc:ae30e84439bf77db809e1a3454e961696"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks whether a character inside a print string leaves the string open (Grin)  <br /></td></tr>
 <tr class="memitem:acc9e69ee5e64813b2c10e70ef2e826d7" id="r_acc9e69ee5e64813b2c10e70ef2e826d7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="bfx_8h.html#a61145585bc31fa07ef43caaabca078cd">BFX_Error</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc9e69ee5e64813b2c10e70ef2e826d7">bfx_op_grin_inc_t</a> (<a class="el" href="structBFX.html">BFX</a> *bfx, <a class="el" href="structBFX__FileIndex.html">BFX_FileIndex</a> *index)</td></tr>
 <tr class="memdesc:acc9e69ee5e64813b2c10e70ef2e826d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Increment value at tape pointer (Grin).  <br /></td></tr>
 <tr class="memitem:a16ed57403896f6f39b5830fb4530cca8" id="r_a16ed57403896f6f39b5830fb4530cca8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="bfx_8h.html#a61145585bc31fa07ef43caaabca078cd">BFX_Error</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16ed57403896f6f39b5830fb4530cca8">bfx_op_grin_dec_t</a> (<a class="el" href="structBFX.html">BFX</a> *bfx, <a class="el" href="structBFX__FileIndex.html">BFX_FileIndex</a> *index)</td></tr>
@@ -169,7 +171,7 @@ Functions</h2></td></tr>
 <tr class="memitem:ad10d6af17a292befcef82e512bd172f8" id="r_ad10d6af17a292befcef82e512bd172f8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="bfx_8h.html#a61145585bc31fa07ef43caaabca078cd">BFX_Error</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad10d6af17a292befcef82e512bd172f8">bfx_op_grin_simplify</a> (<a class="el" href="structBFX.html">BFX</a> *bfx, <a class="el" href="structBFX__FileIndex.html">BFX_FileIndex</a> *index)</td></tr>
 <tr class="memdesc:ad10d6af17a292befcef82e512bd172f8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Simplify current cell value (set to -1.0 if &lt; -1.0, 1.0 if &gt; 1.0, 0.0 otherwise) (Grin)  <br /></td></tr>
 <tr class="memitem:a0d1ecff0c16ce31366f40938ee98a38b" id="r_a0d1ecff0c16ce31366f40938ee98a38b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="bfx_8h.html#a61145585bc31fa07ef43caaabca078cd">BFX_Error</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0d1ecff0c16ce31366f40938ee98a38b">bfx_op_grin_print</a> (<a class="el" href="structBFX.html">BFX</a> *bfx, <a class="el" href="structBFX__FileIndex.html">BFX_FileIndex</a> *index)</td></tr>
-<tr class="memdesc:a0d1ecff0c16ce31366f40938ee98a38b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Print from instruction pointer to next ')' (Grin)  <br /></td></tr>
+<tr class="memdesc:a0d1ecff0c16ce31366f40938ee98a38b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Print from instruction pointer to the end of the string (Grin)  <br /></td></tr>
 <tr class="memitem:ab63131721a15d77e4f164ce354e1c84c" id="r_ab63131721a15d77e4f164ce354e1c84c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="bfx_8h.html#a61145585bc31fa07ef43caaabca078cd">BFX_Error</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab63131721a15d77e4f164ce354e1c84c">bfx_op_grin_newline</a> (<a class="el" href="structBFX.html">BFX</a> *bfx, <a class="el" href="structBFX__FileIndex.html">BFX_FileIndex</a> *index)</td></tr>
 <tr class="memdesc:ab63131721a15d77e4f164ce354e1c84c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Print a newline (Grin)  <br /></td></tr>
 <tr class="memitem:ab9fd30adce5f5f22c9700fbc08aa8539" id="r_ab9fd30adce5f5f22c9700fbc08aa8539"><td class="memItemLeft" align="right" valign="top"><a class="el" href="bfx_8h.html#a61145585bc31fa07ef43caaabca078cd">BFX_Error</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab9fd30adce5f5f22c9700fbc08aa8539">bfx_op_grin_sin</a> (<a class="el" href="structBFX.html">BFX</a> *bfx, <a class="el" href="structBFX__FileIndex.html">BFX_FileIndex</a> *index)</td></tr>
@@ -337,6 +339,38 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Error code </dd></dl>
+
+</div>
+</div>
+<a id="ae30e84439bf77db809e1a3454e961696" name="ae30e84439bf77db809e1a3454e961696"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae30e84439bf77db809e1a3454e961696">&#9670;&#160;</a></span>bfx_grin_string_continues()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool bfx_grin_string_continues </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structBFX.html">BFX</a> *</td>          <td class="paramname"><span class="paramname"><em>bfx</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char</td>          <td class="paramname"><span class="paramname"><em>c</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Checks whether a character inside a print string leaves the string open (Grin) </p>
+<p>A string ends at ')'. In the REPL, an unterminated string also ends with the line it was entered on. Everything that looks for strings uses this, so that they agree.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">bfx</td><td>Pointer to the interpreter struct </td></tr>
+    <tr><td class="paramname">c</td><td>Character inside a string </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Whether the string continues after c </dd></dl>
 
 </div>
 </div>
@@ -1049,7 +1083,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Print from instruction pointer to next ')' (Grin) </p>
+<p>Print from instruction pointer to the end of the string (Grin) </p>
 
 </div>
 </div>

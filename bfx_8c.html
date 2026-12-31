@@ -97,6 +97,7 @@ $(function(){initNavTree('bfx_8c.html','',''); });
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="bfx_8h_source.html">bfx.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="interpret_8h_source.html">interpret.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="grin_8h_source.html">langs/grin.h</a>&quot;</code><br />
 <code>#include &lt;errno.h&gt;</code><br />
 <code>#include &lt;limits.h&gt;</code><br />
 <code>#include &lt;stdbool.h&gt;</code><br />
@@ -213,6 +214,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Runs the program loaded from a file. </p>
+<p>It may be called again on the same instance. The new program replaces the old one and its pbrain procedures, while the tape and tape pointer carry over.</p>
 <p>This function builds the loop structure for the <a class="el" href="structBFX.html" title="Structure to store generic data for a brainfuck-like esolang interpreter.">BFX</a> instance, then iterates through the program instructions, interpreting each one until the end of the program is reached. </p><dl class="section return"><dt>Returns</dt><dd><a class="el" href="bfx_8h.html#a61145585bc31fa07ef43caaabca078cd">BFX_Error</a> The error code indicating the result of the operation. </dd></dl>
 
 </div>

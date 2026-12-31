@@ -9,6 +9,7 @@ var grin_8h =
     [ "bfx_grin_free", "grin_8h.html#a718d4f09c216a7fd08cc7cd9efd1f8a7", null ],
     [ "bfx_grin_init", "grin_8h.html#aeaaf9ba3b7e5402ae84debfa100f5d6d", null ],
     [ "bfx_grin_run", "grin_8h.html#aeb03cf44b0ea3ed0c5975578fe42bcc9", null ],
+    [ "bfx_grin_string_continues", "grin_8h.html#ac881f1714a39feb0b85123c773375e91", null ],
     [ "bfx_op_grin_add", "grin_8h.html#a8e15e7698fa3511667f396948b6e756f", null ],
     [ "bfx_op_grin_arccos", "grin_8h.html#a0f88130d3258f10eed169bce01f690cf", null ],
     [ "bfx_op_grin_arcsin", "grin_8h.html#a78cf74cfc84f4250dd6dda7051e3de67", null ],

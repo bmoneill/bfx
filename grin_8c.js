@@ -6,6 +6,7 @@ var grin_8c =
     [ "bfx_grin_free", "grin_8c.html#ab4880c9d9963e8e801b1fe998ab87f0b", null ],
     [ "bfx_grin_init", "grin_8c.html#a03e4625ceaad5036644c42fd8c9ddf1a", null ],
     [ "bfx_grin_run", "grin_8c.html#ac89a492005ebb1943430e5350b213a33", null ],
+    [ "bfx_grin_string_continues", "grin_8c.html#ae30e84439bf77db809e1a3454e961696", null ],
     [ "bfx_op_grin_add", "grin_8c.html#a2a877217973115c492b115b9ab7ae01e", null ],
     [ "bfx_op_grin_arccos", "grin_8c.html#a0cf79e5db7518a7cd12a375c27ac07b7", null ],
     [ "bfx_op_grin_arcsin", "grin_8c.html#af2400796375f2facf642287cc125d5cf", null ],
