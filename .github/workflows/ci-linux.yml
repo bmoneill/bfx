@@ -48,3 +48,15 @@ jobs:
 
       - name: Run tests
         run: ctest --test-dir ${{github.workspace}}/build --output-on-failure --verbose
+
+      - name: Install gcovr
+        run: sudo apt-get update && sudo apt-get install -y gcovr
+
+      - name: Generate coverage report
+        run: gcovr --root ${{github.workspace}} --filter 'libbfx/src/' --lcov coverage.info --print-summary ${{github.workspace}}/build
+
+      - name: Upload coverage to Coveralls
+        uses: coverallsapp/github-action@v2
+        with:
+          file: coverage.info
+          format: lcov
