@@ -162,6 +162,8 @@ typedef struct {
     BFX_Block*   loops; //!< Pointer to the loop block array.
     size_t       loops_len; //!< Length of the loop array.
     size_t       loops_size; //!< Size of the loop array.
+    int*         jumps; //!< For each bracket's position, the index of its block in `loops`.
+    size_t       jumps_len; //!< Length of the jump table.
     size_t       input_max; //!< Maximum size of the input buffer.
     int          eof_behavior; //!< Behavior when encountering EOF.
     BFX_Language lang; //!< Language identifier for the brainfuck-like esolang.

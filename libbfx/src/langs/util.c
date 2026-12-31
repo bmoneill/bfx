@@ -5,6 +5,8 @@
 #include "util.h"
 #include "bfx.h"
 
+#include <string.h>
+
 /**
  * @brief Builds the loop structure for the BFX instance.
  *
@@ -18,7 +20,8 @@
  *         or BFX_OUT_OF_MEMORY_ERROR if an allocation fails.
  *
  * @note The loop array is grown as needed and reused by later calls, so `bfx->loops` must be
- *       NULL or a heap allocation of `bfx->loops_size` entries.
+ *       NULL or a heap allocation of `bfx->loops_size` entries. `bfx->jumps` must be NULL or a
+ *       heap allocation, and is resized to match the program.
  */
 BFX_Error bfx_build_loops(BFX* bfx) {
     BFX_FileIndex* stack      = malloc(sizeof(BFX_FileIndex) * BFX_INITIAL_LOOP_SIZE);
@@ -38,6 +41,17 @@ BFX_Error bfx_build_loops(BFX* bfx) {
         free(stack);
         return BFX_OUT_OF_MEMORY_ERROR;
     }
+
+    // One entry per character, so that a jump does not have to search the loop array
+    int* jumps = realloc(bfx->jumps, sizeof(int) * (bfx->program_len + 1));
+    if (!jumps) {
+        BFX_ERROR("Cannot allocate memory for loop storage.");
+        free(stack);
+        return BFX_OUT_OF_MEMORY_ERROR;
+    }
+    bfx->jumps     = jumps;
+    bfx->jumps_len = bfx->program_len;
+    memset(jumps, -1, sizeof(int) * (bfx->program_len + 1)); // -1 means no block
 
     for (size_t i = 0; i < bfx->program_len; i++) {
         line_idx++;
@@ -81,6 +95,8 @@ BFX_Error bfx_build_loops(BFX* bfx) {
             bfx->loops[bfx->loops_len].end.idx      = i;
             bfx->loops[bfx->loops_len].end.line     = line;
             bfx->loops[bfx->loops_len].end.line_idx = line_idx;
+            jumps[start.idx]                        = bfx->loops_len;
+            jumps[i]                                = bfx->loops_len;
             bfx->loops_len++;
         } else if (bfx->program[i] == '\n') {
             line++;

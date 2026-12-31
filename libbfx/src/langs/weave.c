@@ -190,6 +190,7 @@ void bfx_weave_free(BFX* bfx) {
         free(data->threads[i].program);
         free(data->threads[i].tape);
         free(data->threads[i].loops);
+        free(data->threads[i].jumps);
     }
     free(data->threads);
     free(data);

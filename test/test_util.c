@@ -18,6 +18,7 @@ void test_bfx_build_loops(void) {
 
     TEST_ASSERT_EQUAL_INT(0, ret);
     free(bfx.loops);
+    free(bfx.jumps);
 }
 
 void test_bfx_build_loops_WithUnmatchedBrackets(void) {
@@ -31,6 +32,7 @@ void test_bfx_build_loops_WithUnmatchedBrackets(void) {
 
     TEST_ASSERT_EQUAL_INT(BFX_SYNTAX_ERROR, ret);
     free(bfx.loops);
+    free(bfx.jumps);
 }
 
 void test_bfx_build_loops_WithMoreLoopsThanInitialSize(void) {
@@ -48,6 +50,7 @@ void test_bfx_build_loops_WithMoreLoopsThanInitialSize(void) {
     TEST_ASSERT_EQUAL_INT((count - 1) * 2, bfx.loops[count - 1].start.idx);
     free(bfx.program);
     free(bfx.loops);
+    free(bfx.jumps);
 }
 
 void test_bfx_build_loops_ReusesLoopArray(void) {
@@ -63,6 +66,7 @@ void test_bfx_build_loops_ReusesLoopArray(void) {
     TEST_ASSERT_EQUAL_PTR(loops, bfx.loops);
     TEST_ASSERT_EQUAL_INT(1, bfx.loops_len);
     free(bfx.loops);
+    free(bfx.jumps);
 }
 
 static int       op_count;

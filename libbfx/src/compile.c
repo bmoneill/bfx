@@ -215,6 +215,7 @@ static BFX_Error bfx_check_program(const BFX* bfx, char* program, size_t len) {
     }
 
     free(check.loops);
+    free(check.jumps);
     return ret;
 }
 
