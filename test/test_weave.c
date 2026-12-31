@@ -37,6 +37,23 @@ void test_bfx_op_weave_toggle(void) {
     TEST_ASSERT_EQUAL_INT(3, bfx.tape[0]);
 }
 
+void test_bfx_op_weave_toggle_WhereThreadsIncrementTheSameCell(void) {
+    // Each thread counts down on its own tape while adding 200 * 200 to shared cell 2
+    char thread[BUFFER_LENGTH]  = { 0 };
+    char program[BUFFER_LENGTH] = { 0 };
+    memset(thread, '+', 200);
+    strcat(thread, "[>");
+    memset(thread + strlen(thread), '+', 200);
+    strcat(thread, "[~>+<~-]<-]");
+    snprintf(program, sizeof(program), "%s;%s", thread, thread);
+
+    initialize(program);
+    bfx.lang = BFX_LANG_weave;
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_interpret(&bfx));
+    TEST_ASSERT_EQUAL_UINT8((uint8_t) (2 * 200 * 200), bfx.tape[2]);
+    bfx_weave_free(&bfx);
+}
+
 void test_bfx_op_weave_exit(void) {
     initialize("++;");
     ret = bfx_op_weave_exit(&bfx, NULL);
