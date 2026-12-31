@@ -7,6 +7,8 @@ var structBFX =
     [ "input_ptr", "structBFX.html#abaa8b2678b029f346fc4192214dea36d", null ],
     [ "input_start", "structBFX.html#a604d49c19d5995a05b74c4239b058191", null ],
     [ "ip", "structBFX.html#addd335afdb9230f431842ebb6cbbce62", null ],
+    [ "jumps", "structBFX.html#a331ac46377bf4d135df4e92a367f2267", null ],
+    [ "jumps_len", "structBFX.html#adf11a162094849999f83808240d7eadb", null ],
     [ "lang", "structBFX.html#a2d3c5d77b0a43468369592cb23a0c1ed", null ],
     [ "lang_data", "structBFX.html#aa8b1900df691ef0b00577f3dd9a5e882", null ],
     [ "loops", "structBFX.html#a4dc5da2af669cea4516fbe88da105298", null ],

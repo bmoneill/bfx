@@ -130,6 +130,10 @@ Data Fields</h2></td></tr>
 <tr class="memdesc:a158fe1171e8c041fdb1fefd882032c24"><td class="mdescLeft">&#160;</td><td class="mdescRight">Length of the loop array.  <br /></td></tr>
 <tr class="memitem:aea651dbf8303831b397faae585787ca5" id="r_aea651dbf8303831b397faae585787ca5"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea651dbf8303831b397faae585787ca5">loops_size</a></td></tr>
 <tr class="memdesc:aea651dbf8303831b397faae585787ca5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Size of the loop array.  <br /></td></tr>
+<tr class="memitem:a331ac46377bf4d135df4e92a367f2267" id="r_a331ac46377bf4d135df4e92a367f2267"><td class="memItemLeft" align="right" valign="top">int *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a331ac46377bf4d135df4e92a367f2267">jumps</a></td></tr>
+<tr class="memdesc:a331ac46377bf4d135df4e92a367f2267"><td class="mdescLeft">&#160;</td><td class="mdescRight">For each bracket's position, the index of its block in <span class="tt">loops</span>.  <br /></td></tr>
+<tr class="memitem:adf11a162094849999f83808240d7eadb" id="r_adf11a162094849999f83808240d7eadb"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adf11a162094849999f83808240d7eadb">jumps_len</a></td></tr>
+<tr class="memdesc:adf11a162094849999f83808240d7eadb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Length of the jump table.  <br /></td></tr>
 <tr class="memitem:afbe51e32c3ecbbff8c432f804028aa7e" id="r_afbe51e32c3ecbbff8c432f804028aa7e"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afbe51e32c3ecbbff8c432f804028aa7e">input_max</a></td></tr>
 <tr class="memdesc:afbe51e32c3ecbbff8c432f804028aa7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum size of the input buffer.  <br /></td></tr>
 <tr class="memitem:a46db5e1264b2fbf868939151b629dbbc" id="r_a46db5e1264b2fbf868939151b629dbbc"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a46db5e1264b2fbf868939151b629dbbc">eof_behavior</a></td></tr>
@@ -251,6 +255,38 @@ Data Fields</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Instruction pointer. </p>
+
+</div>
+</div>
+<a id="a331ac46377bf4d135df4e92a367f2267" name="a331ac46377bf4d135df4e92a367f2267"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a331ac46377bf4d135df4e92a367f2267">&#9670;&#160;</a></span>jumps</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int* jumps</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>For each bracket's position, the index of its block in <span class="tt">loops</span>. </p>
+
+</div>
+</div>
+<a id="adf11a162094849999f83808240d7eadb" name="adf11a162094849999f83808240d7eadb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adf11a162094849999f83808240d7eadb">&#9670;&#160;</a></span>jumps_len</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t jumps_len</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Length of the jump table. </p>
 
 </div>
 </div>

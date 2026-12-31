@@ -97,6 +97,7 @@ $(function(){initNavTree('util_8c.html','',''); });
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="util_8h_source.html">util.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="bfx_8h_source.html">bfx.h</a>&quot;</code><br />
+<code>#include &lt;string.h&gt;</code><br />
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -132,7 +133,7 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>BFX_SUCCESS, BFX_SYNTAX_ERROR for unmatched brackets, or BFX_OUT_OF_MEMORY_ERROR if an allocation fails.</dd></dl>
-<dl class="section note"><dt>Note</dt><dd>The loop array is grown as needed and reused by later calls, so <span class="tt">bfx-&gt;loops</span> must be NULL or a heap allocation of <span class="tt">bfx-&gt;loops_size</span> entries. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>The loop array is grown as needed and reused by later calls, so <span class="tt">bfx-&gt;loops</span> must be NULL or a heap allocation of <span class="tt">bfx-&gt;loops_size</span> entries. <span class="tt">bfx-&gt;jumps</span> must be NULL or a heap allocation, and is resized to match the program. </dd></dl>
 
 </div>
 </div>

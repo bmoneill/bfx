@@ -98,6 +98,7 @@ $(function(){initNavTree('index.html','',''); });
 Table of Contents</h2>
 <ul>
 <li><a class="el" href="#overview">Overview</a></li>
+<li><a class="el" href="#comparison">Comparison</a></li>
 <li><a class="el" href="#building">Building</a><ul>
 <li><a class="el" href="#requirements">Requirements</a></li>
 <li><a class="el" href="#linux--macos">Linux / macOS</a></li>
@@ -128,6 +129,62 @@ Overview</h2>
 <li><a href="https://esolangs.org/wiki/Weave">Weave</a></li>
 </ul>
 <p>Most tape-based single-character instruction languages can be incorporated into <span class="tt">libbfx</span> with relative ease (see <a class="el" href="#extending">Extending</a>).</p>
+<h2 class="doxsection"><a class="anchor" id="comparison"></a>
+Comparison</h2>
+<h3 class="doxsection"><a class="anchor" id="benchmarks"></a>
+Benchmarks</h3>
+<p>Run time against two optimizing interpreters, <a href="https://github.com/rdebath/Brainfuck/tree/master/tritium">Tritium</a> and <a href="https://github.com/rinoldm/sbfi">SBFI</a>, in seconds (median of 5 runs):</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Program  </th><th class="markdownTableHeadRight">bfx  </th><th class="markdownTableHeadRight">Tritium  </th><th class="markdownTableHeadRight">SBFI  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">Bench.b</span>  </td><td class="markdownTableBodyRight">0.76  </td><td class="markdownTableBodyRight">0.002  </td><td class="markdownTableBodyRight">0.003  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">Factor.b</span>  </td><td class="markdownTableBodyRight">5.3  </td><td class="markdownTableBodyRight">0.34  </td><td class="markdownTableBodyRight">0.45  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">Hanoi.b</span>  </td><td class="markdownTableBodyRight">18  </td><td class="markdownTableBodyRight">0.017  </td><td class="markdownTableBodyRight">0.083  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">Long.b</span>  </td><td class="markdownTableBodyRight">21  </td><td class="markdownTableBodyRight">0.035  </td><td class="markdownTableBodyRight">1.16  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">Mandelbrot.b</span>  </td><td class="markdownTableBodyRight">24  </td><td class="markdownTableBodyRight">1.28  </td><td class="markdownTableBodyRight">1.15  </td></tr>
+</table>
+<p>Measured in December 2026 on an Apple A18 Pro (arm64) under macOS, with the programs and inputs from <a href="https://github.com/rdebath/Brainfuck/tree/master/testing">Tritium's test suite</a>. Tritium (commit <span class="tt">525d346</span>) ran in interpreter mode with 8-bit cells (<span class="tt">-r -b</span>), and SBFI (commit <span class="tt">fbe432b</span>) was built with <span class="tt">cc -O3</span>.</p>
+<h3 class="doxsection"><a class="anchor" id="multi-language-interpreters"></a>
+Multi-language interpreters</h3>
+<p>How <span class="tt">bfx</span> compares with other locally run tools that support several esoteric languages: <a href="https://github.com/Timwi/EsotericIDE">Esoteric IDE</a>, <a href="https://github.com/Dash-Lambda/Eso">Eso</a>, <a href="https://sourceforge.net/projects/esco/">EsCo</a>, and <a href="https://esolangs.org/wiki/User:JayCampbell/weave.rb">weave.rb</a>.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Feature  </th><th class="markdownTableHeadNone">bfx  </th><th class="markdownTableHeadNone">Esoteric IDE  </th><th class="markdownTableHeadNone">Eso  </th><th class="markdownTableHeadNone">EsCo  </th><th class="markdownTableHeadNone">weave.rb  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Languages  </td><td class="markdownTableBodyNone">5  </td><td class="markdownTableBodyNone">12  </td><td class="markdownTableBodyNone">31 [^eso]  </td><td class="markdownTableBodyNone">8  </td><td class="markdownTableBodyNone">7 [^variants]  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">brainfuck  </td><td class="markdownTableBodyNone">Yes  </td><td class="markdownTableBodyNone">Yes  </td><td class="markdownTableBodyNone">Yes  </td><td class="markdownTableBodyNone">Yes  </td><td class="markdownTableBodyNone">Yes  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Brainfork  </td><td class="markdownTableBodyNone">Yes  </td><td class="markdownTableBodyNone">No  </td><td class="markdownTableBodyNone">No  </td><td class="markdownTableBodyNone">No  </td><td class="markdownTableBodyNone">Yes  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">pbrain  </td><td class="markdownTableBodyNone">Yes  </td><td class="markdownTableBodyNone">No  </td><td class="markdownTableBodyNone">No  </td><td class="markdownTableBodyNone">No  </td><td class="markdownTableBodyNone">Yes  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Grin  </td><td class="markdownTableBodyNone">Yes  </td><td class="markdownTableBodyNone">No  </td><td class="markdownTableBodyNone">No  </td><td class="markdownTableBodyNone">No  </td><td class="markdownTableBodyNone">No  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Weave  </td><td class="markdownTableBodyNone">Yes  </td><td class="markdownTableBodyNone">No  </td><td class="markdownTableBodyNone">No  </td><td class="markdownTableBodyNone">No  </td><td class="markdownTableBodyNone">Yes  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Some other languages  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">Whitespace, Hexagony, Labyrinth  </td><td class="markdownTableBodyNone">Befunge, Whitespace, Unlambda  </td><td class="markdownTableBodyNone">Befunge-93, Whitespace, Ook  </td><td class="markdownTableBodyNone">Braintwist, JumpFuck  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Written in  </td><td class="markdownTableBodyNone">C99  </td><td class="markdownTableBodyNone">C#  </td><td class="markdownTableBodyNone">Scala  </td><td class="markdownTableBodyNone">C++  </td><td class="markdownTableBodyNone">Ruby  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">License  </td><td class="markdownTableBodyNone">MIT  </td><td class="markdownTableBodyNone">MIT  </td><td class="markdownTableBodyNone">MIT  </td><td class="markdownTableBodyNone">GPL-2.0  </td><td class="markdownTableBodyNone">None stated  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Interface  </td><td class="markdownTableBodyNone">Command line  </td><td class="markdownTableBodyNone">Windows GUI  </td><td class="markdownTableBodyNone">Command shell  </td><td class="markdownTableBodyNone">Command line  </td><td class="markdownTableBodyNone">Command line  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Language REPL  </td><td class="markdownTableBodyNone">Yes (not Weave)  </td><td class="markdownTableBodyNone">No  </td><td class="markdownTableBodyNone">In progress  </td><td class="markdownTableBodyNone">Not documented  </td><td class="markdownTableBodyNone">No  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Debugging  </td><td class="markdownTableBodyNone">No  </td><td class="markdownTableBodyNone">Breakpoints and stepping  </td><td class="markdownTableBodyNone">In progress  </td><td class="markdownTableBodyNone">Not documented  </td><td class="markdownTableBodyNone">Execution trace  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Compiler output  </td><td class="markdownTableBodyNone">Native executable  </td><td class="markdownTableBodyNone">Not documented  </td><td class="markdownTableBodyNone">C++ or Scala source (brainfuck)  </td><td class="markdownTableBodyNone">Not documented  </td><td class="markdownTableBodyNone">Not documented  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Year of last change  </td><td class="markdownTableBodyNone">2026  </td><td class="markdownTableBodyNone">2024  </td><td class="markdownTableBodyNone">2021  </td><td class="markdownTableBodyNone">2014  </td><td class="markdownTableBodyNone">2008  </td></tr>
+</table>
+<p>[^eso]: Eso's own count, which includes brainfuck substitutions such as Ook and Fluffle Puff, and Scala. [^variants]: All of them are brainfuck dialects.</p>
 <h2 class="doxsection"><a class="anchor" id="building"></a>
 Building</h2>
 <h3 class="doxsection"><a class="anchor" id="requirements"></a>

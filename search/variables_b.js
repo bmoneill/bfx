@@ -1,8 +1,7 @@
 var searchData=
 [
-  ['tape_0',['tape',['../structBFX.html#a091cde5ad19dbc06ffb9ac21812cbd3b',1,'BFX::tape'],['../structBFX__GrinData.html#a04ca823b1d49d89ae9bec554c5a783c6',1,'BFX_GrinData::tape']]],
-  ['tape_5fsize_1',['tape_size',['../structBFX.html#adf0a478d19f3a8c2e62619ed3f2aaca7',1,'BFX']]],
-  ['threadcount_2',['threadCount',['../structBFX__WeaveData.html#aa3d4ba3c2580e5a81b1d4c251bb0518c',1,'BFX_WeaveData']]],
-  ['threads_3',['threads',['../structBFX__WeaveData.html#a7c0d75c46688c2f3116076ab5cd4fc87',1,'BFX_WeaveData']]],
-  ['tp_4',['tp',['../structBFX.html#a4f466cf6e42f999ca3cd72e6e7deab40',1,'BFX']]]
+  ['stack_0',['stack',['../structBFX__PBrainData.html#a6dabad0f18cb662044670fe22e2640ae',1,'BFX_PBrainData']]],
+  ['stack_5ftop_1',['stack_top',['../structBFX__PBrainData.html#af32bd1d18e67ac21e1cee86c7f08b47b',1,'BFX_PBrainData']]],
+  ['start_2',['start',['../structBFX__Block.html#a28b0761c88c7cc8b5013fcad3aafc88a',1,'BFX_Block']]],
+  ['start_5fidx_3',['start_idx',['../structBFX__PBrainProcedure.html#a65c9172596be2d2c8669f8fc018905e2',1,'BFX_PBrainProcedure']]]
 ];

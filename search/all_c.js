@@ -1,9 +1,11 @@
 var searchData=
 [
-  ['reading_0',['Further Reading',['../index.html#further-reading',1,'']]],
-  ['readme_2emd_1',['README.md',['../README_8md.html',1,'']]],
-  ['receiving_2',['receiving',['../structBFX.html#a3264ca17406556a54abe56667f2c8611',1,'BFX']]],
-  ['reg_3',['reg',['../structBFX__GrinData.html#a6fcd40dd2daca2f4560378c3cddc5cd6',1,'BFX_GrinData']]],
-  ['requirements_4',['Requirements',['../index.html#requirements',1,'']]],
-  ['running_5',['running',['../structBFX__BrainforkData.html#a5908d8b5deb41adb87f6cfe656e01139',1,'BFX_BrainforkData']]]
+  ['pbrain_2ec_0',['pbrain.c',['../pbrain_8c.html',1,'']]],
+  ['pbrain_2eh_1',['pbrain.h',['../pbrain_8h.html',1,'']]],
+  ['precision_2',['precision',['../structBFX__GrinData.html#aa95455ed52a8459fad69509a4a0411b5',1,'BFX_GrinData']]],
+  ['procedures_3',['procedures',['../structBFX__PBrainData.html#a6ae004780ab51f9088f68c07a6adc803',1,'BFX_PBrainData']]],
+  ['procedures_5flen_4',['procedures_len',['../structBFX__PBrainData.html#accebc1b1e5650315da767fbab515af27',1,'BFX_PBrainData']]],
+  ['program_5',['program',['../structBFX.html#a24bffa4be3efba394b2090a77170e3d1',1,'BFX']]],
+  ['program_5flen_6',['program_len',['../structBFX.html#ad33ddebde1ea306cea13c7182869070d',1,'BFX']]],
+  ['program_5fsize_7',['program_size',['../structBFX.html#ab61a5ed1c7d8a3f5702ab7f7173d259c',1,'BFX']]]
 ];

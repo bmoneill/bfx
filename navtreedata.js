@@ -28,6 +28,10 @@ var NAVTREE =
     [ "Data Structures", "annotated.html", [
       [ "Table of Contents", "index.html#table-of-contents", null ],
       [ "Overview", "index.html#overview", null ],
+      [ "Comparison", "index.html#comparison", [
+        [ "Benchmarks", "index.html#benchmarks", null ],
+        [ "Multi-language interpreters", "index.html#multi-language-interpreters", null ]
+      ] ],
       [ "Building", "index.html#building", [
         [ "Requirements", "index.html#requirements", null ],
         [ "Linux / macOS", "index.html#linux--macos", null ]
@@ -67,7 +71,7 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"pbrain_8c.html#a49afcf25061275d1bf6fd70d1d147712"
+"pbrain_8c.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';
