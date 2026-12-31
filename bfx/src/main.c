@@ -39,6 +39,7 @@ static int          get_eof_behavior(const char*);
 static BFX_Language get_language(const char*);
 static int          load_stdin(BFX*);
 static int          parse_int(const char*, int, int*);
+static int          flush_stdout(void);
 static void         print_help(const char*);
 static void         print_usage(FILE*, const char*);
 static void         print_version(const char*);
@@ -87,7 +88,7 @@ int main(int argc, char* argv[]) {
             break;
         case 'h':
             print_help(argv[0]);
-            return EXIT_SUCCESS;
+            return flush_stdout() ? EXIT_FAILURE : EXIT_SUCCESS;
         case 'i':
             bfx.flags |= BFX_FLAG_SEPARATE_INPUT_AND_SOURCE;
             break;
@@ -151,6 +152,12 @@ int main(int argc, char* argv[]) {
         return EXIT_FAILURE;
     }
 
+    // The REPL reads its lines from standard input, so there is nothing to separate
+    if (!compile && bfx.flags & BFX_FLAG_REPL && bfx.flags & BFX_FLAG_SEPARATE_INPUT_AND_SOURCE) {
+        fprintf(stderr, "Error: REPL mode does not support separate input and source mode.\n");
+        return EXIT_FAILURE;
+    }
+
     // Only Grin reads a precision from lang_data; other languages use it for their own state.
     if (bfx.lang == BFX_LANG_grin && precision >= 0) {
         if (!(bfx.lang_data = malloc(sizeof(int)))) {
@@ -185,6 +192,9 @@ int main(int argc, char* argv[]) {
     }
 
     bfx_free(&bfx);
+    if (flush_stdout()) {
+        return EXIT_FAILURE;
+    }
     return ret ? EXIT_FAILURE : EXIT_SUCCESS;
 }
 
@@ -248,6 +258,13 @@ static int load_stdin(BFX* bfx) {
         }
         n = fread(program + len, 1, STDIN_CHUNK_SIZE, stdin);
         len += n;
+
+        // Instructions are indexed with an int
+        if (len > INT_MAX / 2) {
+            fprintf(stderr, "Error: Source is too large.\n");
+            free(program);
+            return 1;
+        }
     } while (n > 0);
 
     if (ferror(stdin)) {
@@ -272,6 +289,20 @@ static int load_stdin(BFX* bfx) {
         }
     }
 
+    return 0;
+}
+
+/**
+ * @brief Flushes standard output and reports whether any of it could not be written.
+ *
+ * @return Returns 0 on success, or 1 if writing failed, for example because the disk is full.
+ */
+static int flush_stdout(void) {
+    // Flushed first, so that the error indicator covers the buffered output too
+    if (fflush(stdout) || ferror(stdout)) {
+        fprintf(stderr, "Error: Cannot write to standard output.\n");
+        return 1;
+    }
     return 0;
 }
 
