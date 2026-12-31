@@ -1,5 +1,7 @@
 #include "unity.h"
 
+#include <limits.h>
+
 #include "interpret.h"
 #include "langs/grin.h"
 #include "langs/util.h"
@@ -18,6 +20,7 @@ int          ret;
     memset(grin_tape, 0, sizeof(grin_tape));                                                       \
     data.tape      = grin_tape;                                                                    \
     bfx.lang       = BFX_LANG_grin;                                                                \
+    bfx.receiving  = true;                                                                         \
     bfx.lang_data  = (BFX_GrinData*) &data;                                                        \
     data.unit      = BFX_GRIN_RAD;                                                                 \
     data.precision = BFX_GRIN_DEFAULT_PRECISION;
@@ -609,4 +612,49 @@ void test_bfx_grin_init_WhereBracketIsInPrintString(void) {
     TEST_ASSERT_EQUAL_INT(1, bfx.loops_len);
     TEST_ASSERT_EQUAL_PTR(original, bfx.program);
     bfx_interpret_free(&bfx);
+}
+
+void test_bfx_op_grin_getchar_ascii_WhereInputHasEnded(void) {
+#ifdef WIN32
+    TEST_IGNORE_MESSAGE(
+        "Test not supported on Windows due to lack of support for redirecting stdin");
+#else
+    const int behaviors[]
+        = { BFX_EOF_BEHAVIOR_ZERO, BFX_EOF_BEHAVIOR_DECREMENT, BFX_EOF_BEHAVIOR_UNCHANGED };
+    const int expected[] = { 0, 4, 5 };
+    for (int i = 0; i < 3; i++) {
+        INITIALIZE(",");
+        bfx.eof_behavior   = behaviors[i];
+        GRIN_DATA->tape[0] = 5;
+        WRITE_TO_STDIN("");
+        TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_grin_run(&bfx));
+        TEST_ASSERT_EQUAL_INT(expected[i], GRIN_DATA->tape[0]);
+    }
+#endif
+}
+
+void test_bfx_op_grin_getchar_number_WhereInputIsNegative(void) {
+#ifdef WIN32
+    TEST_IGNORE_MESSAGE(
+        "Test not supported on Windows due to lack of support for redirecting stdin");
+#else
+    INITIALIZE(";>;>;");
+    GRIN_DATA->tape[2] = 7;
+    WRITE_TO_STDIN("-2.5\n3-\n-\n");
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_grin_run(&bfx));
+    TEST_ASSERT_TRUE(GRIN_DATA->tape[0] == -2.5);
+    TEST_ASSERT_TRUE(GRIN_DATA->tape[1] == 3);
+#endif
+}
+
+void test_bfx_op_grin_integer_ops_WhereValuesDoNotFitInAnInt(void) {
+    // Infinity, NaN and a huge value, built at run time from 1/0, sqrt(-1) and multiplication
+    INITIALIZE("=1!>}@q|>}}}}}}}}}}$*********************************!.'");
+    REDIRECT_STDOUT;
+    ret = bfx_grin_run(&bfx);
+    RESTORE_STDOUT;
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, ret);
+    TEST_ASSERT_EQUAL_INT(INT_MIN, GRIN_DATA->tape[0]);
+    TEST_ASSERT_EQUAL_INT(0, GRIN_DATA->tape[1]);
+    TEST_ASSERT_EQUAL_INT(INT_MIN, GRIN_DATA->tape[2]);
 }

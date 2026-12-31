@@ -113,6 +113,9 @@ linking.
 - `pbrain`
 - `weave`
 
+pbrain procedure calls can be nested 256 deep. Defining a procedure again keeps
+the first definition.
+
 If `file` is not specified, `bfx` will read source code from standard input.
 
 ## Testing

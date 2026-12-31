@@ -10,9 +10,11 @@
  * @brief Data structure for managing Brainfork threads
  */
 typedef struct {
-    pthread_t       threads[BFX_MAX_THREADS]; //!< Threads
-    size_t          thread_count; //!< Number of threads
-    pthread_mutex_t lock; //!< Guards the thread table and error code
+    size_t          running; //!< Number of threads that have not finished
+    pthread_t       finished; //!< Last thread to finish, which has not been joined yet
+    bool            has_finished; //!< Whether finished holds a thread
+    pthread_mutex_t lock; //!< Guards all other fields
+    pthread_cond_t  all_finished; //!< Signalled when no threads are running
     BFX_Error       error; //!< First error returned by a child thread
 } BFX_BrainforkData;
 

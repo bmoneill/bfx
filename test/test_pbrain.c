@@ -68,40 +68,34 @@ void test_bfx_op_pbrain_procedures_self_recursion(void) {
     TEST_ASSERT_EQUAL_INT(BFX_STACK_OVERFLOW_ERROR, bfx_interpret(&bfx));
 }
 
-// Builds a chain of procedures that each call the next one, then calls the first
-static void initialize_call_chain(int depth) {
-    char chain[BUFFER_LENGTH] = { 0 };
-    for (int i = 1; i < depth; i++) {
-        strcat(chain, "+(+:)");
-    }
-    strcat(chain, "+()[-]+:");
-    initialize(chain);
-    bfx.lang = BFX_LANG_pbrain;
-}
-
+// Procedure 0 calls itself until the counter in cell 1 wraps around to 0, 256 calls deep
 void test_bfx_op_pbrain_call_WhereStackIsFull(void) {
-    initialize_call_chain(BFX_PBRAIN_STACK_SIZE);
+    initialize("(>-[<:>]<):");
+    bfx.lang = BFX_LANG_pbrain;
     TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_interpret(&bfx));
 }
 
 void test_bfx_op_pbrain_call_WhereStackIsOverflowed(void) {
-    initialize_call_chain(BFX_PBRAIN_STACK_SIZE + 1);
+    // As above, with one more call around it
+    initialize("(>-[<:>]<)+(-:+):");
+    bfx.lang = BFX_LANG_pbrain;
     TEST_ASSERT_EQUAL_INT(BFX_STACK_OVERFLOW_ERROR, bfx_interpret(&bfx));
 }
 
-void test_bfx_op_pbrain_start_procedure_WhereThereAreTooManyProcedures(void) {
-    char procedures[BUFFER_LENGTH] = { 0 };
+void test_bfx_op_pbrain_start_procedure_WhereProcedureIsRedefined(void) {
+    // Redefining procedure 0 keeps the first definition and uses no more of the table
+    char program[BUFFER_LENGTH] = "(>+<)";
     for (int i = 0; i < BFX_PBRAIN_MAX_PROCEDURES; i++) {
-        strcat(procedures, "()");
+        strcat(program, "(-)");
     }
-    initialize(procedures);
+    strcat(program, ":");
+    initialize(program);
     bfx.lang = BFX_LANG_pbrain;
-    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_interpret(&bfx));
 
-    strcat(procedures, "()");
-    initialize(procedures);
-    bfx.lang = BFX_LANG_pbrain;
-    TEST_ASSERT_EQUAL_INT(BFX_STACK_OVERFLOW_ERROR, bfx_interpret(&bfx));
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_interpret(&bfx));
+    TEST_ASSERT_EQUAL_INT(0, bfx.tape[0]);
+    TEST_ASSERT_EQUAL_INT(1, bfx.tape[1]);
+    TEST_ASSERT_EQUAL_INT(1, ((BFX_PBrainData*) bfx.lang_data)->procedures_len);
 }
 
 void test_bfx_op_pbrain_call_WhereIdentifierIsAbove127(void) {

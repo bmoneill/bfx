@@ -9,7 +9,7 @@
 
 #ifndef BFX_MAX_THREADS
 /**
- * @brief Maximum number of threads allowed in multithreaded languages.
+ * @brief Maximum number of threads running at once in multithreaded languages.
  */
 #define BFX_MAX_THREADS 128
 #endif
