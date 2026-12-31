@@ -302,3 +302,54 @@ void test_bfx_run_repl_WhereInputEndsInsidePBrainProcedure(void) {
     check_repl_error(BFX_LANG_pbrain, "+\n(+\n", BFX_SYNTAX_ERROR, "libbfx: Error: Expected ')'\n");
 #endif
 }
+
+void test_bfx_run_repl_WhereLineIsLongerThanInputMax(void) {
+#ifdef WIN32
+    TEST_IGNORE_MESSAGE(
+        "Test not supported on Windows due to lack of support for redirecting stdin");
+#else
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_init(&bfx));
+    bfx.lang      = BFX_LANG_grin;
+    bfx.input_max = 8;
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, run_repl("(a long string with }: in it)\n"));
+    TEST_ASSERT_EQUAL_STRING("> a long string with }: in it\n> ", stdout_buffer);
+#endif
+}
+
+void test_bfx_run_repl_WhereGrinStringIsUnterminatedInsideLoop(void) {
+#ifdef WIN32
+    TEST_IGNORE_MESSAGE(
+        "Test not supported on Windows due to lack of support for redirecting stdin");
+#else
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_init(&bfx));
+    bfx.lang = BFX_LANG_grin;
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, run_repl("[(x\n]\n(ok)\n"));
+    TEST_ASSERT_EQUAL_STRING("> > > ok\n> ", stdout_buffer);
+#endif
+}
+
+void test_bfx_run_file_WhereCalledTwice(void) {
+#ifdef WIN32
+    TEST_IGNORE_MESSAGE(
+        "Test not supported on Windows due to lack of support for redirecting stdio");
+#else
+    FILE* f = fopen("twice.p", "w");
+    TEST_ASSERT_NOT_NULL(f);
+    // Defines procedure 0, which prints an 'A', and calls it
+    fputs("(>++++++++[>++++++++<-]>+.[-]<<):", f);
+    fclose(f);
+
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_init(&bfx));
+    bfx.lang = BFX_LANG_pbrain;
+    REDIRECT_STDOUT;
+    BFX_Error first  = bfx_run_file("twice.p", &bfx);
+    BFX_Error second = bfx_run_file("twice.p", &bfx);
+    RESTORE_STDOUT;
+
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, first);
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, second);
+    TEST_ASSERT_EQUAL_STRING("AA", stdout_buffer);
+    bfx_free(&bfx);
+    remove("twice.p");
+#endif
+}

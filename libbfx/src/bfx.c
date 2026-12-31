@@ -6,6 +6,7 @@
 #include "bfx.h"
 
 #include "interpret.h"
+#include "langs/grin.h"
 
 #include <errno.h>
 #include <limits.h>
@@ -21,6 +22,7 @@
 
 static int bfx_check_blocks(const BFX*, size_t, bool);
 static int bfx_load_file(BFX*, const char*);
+static int bfx_read_line(BFX*);
 
 /**
  * @brief Initializes a BFX instance with default settings.
@@ -83,6 +85,9 @@ void bfx_free(BFX* bfx) {
 /**
  * @brief Runs the program loaded from a file.
  *
+ * It may be called again on the same instance. The new program replaces the old one and its
+ * pbrain procedures, while the tape and tape pointer carry over.
+ *
  * This function builds the loop structure for the BFX instance,
  * then iterates through the program instructions, interpreting each one
  * until the end of the program is reached.
@@ -108,40 +113,30 @@ BFX_Error bfx_run_file(const char* path, BFX* bfx) {
  *         otherwise, or another error code if memory allocation fails.
  */
 BFX_Error bfx_run_repl(BFX* bfx) {
-    char*  input;
     size_t block_start = 0; // Start of the input that has not been interpreted yet
-    bfx->program_size  = bfx->input_max;
+    bfx->program_size  = bfx->input_max ? bfx->input_max : BFX_DEFAULT_INPUT_MAX;
     bfx->program_len   = 0;
     bfx->ip            = 0;
     int ret            = BFX_SUCCESS;
 
-    if (!(bfx->program = (char*) malloc(bfx->program_size + 1))
-        || !(input = (char*) malloc(bfx->program_size + 1))) {
+    // Grin print strings end with their line here, which the interpreter also needs to know
+    bfx->flags |= BFX_FLAG_REPL;
+
+    if (!(bfx->program = (char*) malloc(bfx->program_size))) {
         BFX_ERROR("Cannot allocate memory for program storage.");
         return BFX_RUNTIME_ERROR;
     }
 
     while (1) {
         printf("> ");
-        if (!fgets(input, bfx->input_max, stdin)) {
+        int status = bfx_read_line(bfx);
+        if (status < 0) {
+            bfx_free(bfx);
+            return BFX_RUNTIME_ERROR;
+        }
+        if (!status) {
             break;
         }
-
-        size_t prog_len_old = bfx->program_len;
-        bfx->program_len += strlen(input);
-        while (bfx->program_len >= bfx->program_size) {
-            bfx->program_size *= 2;
-            char* new_program = realloc(bfx->program, bfx->program_size);
-            if (!new_program) {
-                BFX_ERROR("Cannot reallocate memory for program storage.");
-                free(input);
-                bfx_free(bfx);
-                return BFX_RUNTIME_ERROR;
-            }
-            bfx->program = new_program;
-        }
-
-        snprintf(bfx->program + prog_len_old, bfx->program_size - prog_len_old, "%s", input);
 
         int blocks = bfx_check_blocks(bfx, block_start, false);
         if (blocks > 0) {
@@ -165,10 +160,42 @@ BFX_Error bfx_run_repl(BFX* bfx) {
         ret = BFX_SYNTAX_ERROR;
     }
 
-    free(input);
-    input = NULL;
     bfx_free(bfx);
     return ret;
+}
+
+/**
+ * @brief Appends one line of standard input to the program, growing it as needed.
+ *
+ * Lines of any length are read whole, so that a long line is never run in parts.
+ *
+ * @param bfx Pointer to the BFX instance.
+ * @return 1 if anything was read, 0 at the end of input, or -1 if memory allocation fails.
+ */
+static int bfx_read_line(BFX* bfx) {
+    size_t start = bfx->program_len;
+    int    c;
+
+    do {
+        if ((c = getchar()) == EOF) {
+            break;
+        }
+
+        // Keep room for the NUL terminator
+        if (bfx->program_len + 1 >= bfx->program_size) {
+            char* new_program = realloc(bfx->program, bfx->program_size * 2 + 1);
+            if (!new_program) {
+                BFX_ERROR("Cannot reallocate memory for program storage.");
+                return -1;
+            }
+            bfx->program      = new_program;
+            bfx->program_size = bfx->program_size * 2 + 1;
+        }
+        bfx->program[bfx->program_len++] = (char) c;
+    } while (c != '\n');
+
+    bfx->program[bfx->program_len] = '\0';
+    return bfx->program_len > start;
 }
 
 /**
@@ -204,7 +231,7 @@ static int bfx_check_blocks(const BFX* bfx, size_t start, bool at_end) {
 
         if (in_string) {
             // Brackets in a Grin print string are not loops
-            in_string = c != ')';
+            in_string = bfx_grin_string_continues(bfx, c);
         } else if (c == '[') {
             depth++;
         } else if (c == ']') {
@@ -290,6 +317,21 @@ static int bfx_load_file(BFX* bfx, const char* path) {
         return 1;
     }
     fclose(f);
+
+    // Replace any program loaded earlier. The tape and tape pointer carry over.
+    if (bfx->program) {
+        free(bfx->program);
+        bfx->ip          = 0;
+        bfx->input_start = 0;
+        bfx->input_ptr   = 0;
+        bfx->input_len   = 0;
+        bfx->receiving   = true;
+
+        // pbrain procedures point into the old program
+        if (bfx->lang == BFX_LANG_pbrain && !(bfx->flags & BFX_FLAG_LANG_DATA_FLAGS)) {
+            bfx_interpret_free(bfx);
+        }
+    }
 
     program[len]      = '\0';
     bfx->program      = program;

@@ -36,6 +36,7 @@ typedef struct {
 BFX_Error bfx_grin_init(BFX*);
 BFX_Error bfx_grin_run(BFX*);
 void      bfx_grin_free(BFX*);
+bool      bfx_grin_string_continues(const BFX*, char);
 
 /* ops */
 BFX_Error bfx_op_grin_inc_t(BFX*, BFX_FileIndex*);

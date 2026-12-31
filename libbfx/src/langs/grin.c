@@ -138,6 +138,20 @@ void bfx_grin_free(BFX* bfx) {
 }
 
 /**
+ * @brief Checks whether a character inside a print string leaves the string open (Grin)
+ *
+ * A string ends at ')'. In the REPL, an unterminated string also ends with the line it was
+ * entered on. Everything that looks for strings uses this, so that they agree.
+ *
+ * @param bfx Pointer to the interpreter struct
+ * @param c Character inside a string
+ * @return Whether the string continues after c
+ */
+bool bfx_grin_string_continues(const BFX* bfx, char c) {
+    return c != ')' && !(c == '\n' && BFX_IN_REPL_MODE(*bfx));
+}
+
+/**
  * @brief Build the loop structure, ignoring brackets inside print strings (Grin)
  *
  * The text between '(' and ')' is only printed, so its brackets are not loops.
@@ -156,13 +170,13 @@ static BFX_Error bfx_grin_build_loops(BFX* bfx) {
     bool in_string = false;
     for (size_t i = 0; i < bfx->program_len; i++) {
         char c = source[i];
-        if (in_string && (c == '[' || c == ']')) {
-            c = ' ';
+        if (in_string) {
+            in_string = bfx_grin_string_continues(bfx, c);
+            if (c == '[' || c == ']') {
+                c = ' ';
+            }
         } else if (c == '(') {
             in_string = true;
-        } else if (c == ')' || (c == '\n' && BFX_IN_REPL_MODE(*bfx))) {
-            // In the REPL, an unterminated string ends with the line it was entered on
-            in_string = false;
         }
         masked[i] = c;
     }
@@ -461,11 +475,12 @@ BFX_Error bfx_op_grin_simplify(BFX* bfx, BFX_FileIndex* index) {
 }
 
 /**
- * @brief Print from instruction pointer to next ')' (Grin)
+ * @brief Print from instruction pointer to the end of the string (Grin)
  */
 BFX_Error bfx_op_grin_print(BFX* bfx, BFX_FileIndex* index) {
     bfx->ip++;
-    while (((size_t) bfx->ip) < bfx->program_len && bfx->program[bfx->ip] != ')') {
+    while (((size_t) bfx->ip) < bfx->program_len
+           && bfx_grin_string_continues(bfx, bfx->program[bfx->ip])) {
         putchar(bfx->program[bfx->ip++]);
     }
     putchar('\n');
