@@ -12,6 +12,7 @@
 ## Table of Contents
 
 - [Overview](#overview)
+- [Comparison](#comparison)
 - [Building](#building)
   - [Requirements](#requirements)
   - [Linux / macOS](#linux--macos)
@@ -40,6 +41,57 @@ programming languages:
 
 Most tape-based single-character instruction languages can be incorporated into
 `libbfx` with relative ease (see [Extending](#extending)).
+
+## Comparison
+
+### Benchmarks
+
+Run time against two optimizing interpreters,
+[Tritium](https://github.com/rdebath/Brainfuck/tree/master/tritium) and
+[SBFI](https://github.com/rinoldm/sbfi), in seconds (median of 5 runs):
+
+| Program | bfx | Tritium | SBFI |
+| --- | ---: | ---: | ---: |
+| `Bench.b` | 0.76 | 0.002 | 0.003 |
+| `Factor.b` | 5.3 | 0.34 | 0.45 |
+| `Hanoi.b` | 18 | 0.017 | 0.083 |
+| `Long.b` | 21 | 0.035 | 1.16 |
+| `Mandelbrot.b` | 24 | 1.28 | 1.15 |
+
+Measured in December 2026 on an Apple A18 Pro (arm64) under macOS, with the
+programs and inputs from
+[Tritium's test suite](https://github.com/rdebath/Brainfuck/tree/master/testing).
+Tritium (commit `525d346`) ran in interpreter mode with 8-bit cells (`-r -b`),
+and SBFI (commit `fbe432b`) was built with `cc -O3`.
+
+### Multi-language interpreters
+
+How `bfx` compares with other locally run tools that support several esoteric
+languages: [Esoteric IDE](https://github.com/Timwi/EsotericIDE),
+[Eso](https://github.com/Dash-Lambda/Eso),
+[EsCo](https://sourceforge.net/projects/esco/), and
+[weave.rb](https://esolangs.org/wiki/User:JayCampbell/weave.rb).
+
+| Feature | bfx | Esoteric IDE | Eso | EsCo | weave.rb |
+| --- | --- | --- | --- | --- | --- |
+| Languages | 5 | 12 | 31 [^eso] | 8 | 7 [^variants] |
+| brainfuck | Yes | Yes | Yes | Yes | Yes |
+| Brainfork | Yes | No | No | No | Yes |
+| pbrain | Yes | No | No | No | Yes |
+| Grin | Yes | No | No | No | No |
+| Weave | Yes | No | No | No | Yes |
+| Some other languages | | Whitespace, Hexagony, Labyrinth | Befunge, Whitespace, Unlambda | Befunge-93, Whitespace, Ook | Braintwist, JumpFuck |
+| Written in | C99 | C# | Scala | C++ | Ruby |
+| License | MIT | MIT | MIT | GPL-2.0 | None stated |
+| Interface | Command line | Windows GUI | Command shell | Command line | Command line |
+| Language REPL | Yes (not Weave) | No | In progress | Not documented | No |
+| Debugging | No | Breakpoints and stepping | In progress | Not documented | Execution trace |
+| Compiler output | Native executable | Not documented | C++ or Scala source (brainfuck) | Not documented | Not documented |
+| Year of last change | 2026 | 2024 | 2021 | 2014 | 2008 |
+
+[^eso]: Eso's own count, which includes brainfuck substitutions such as Ook and
+    Fluffle Puff, and Scala.
+[^variants]: All of them are brainfuck dialects.
 
 ## Building
 
