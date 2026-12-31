@@ -18,6 +18,7 @@ void test_bfx_build_loops(void) {
 
     TEST_ASSERT_EQUAL_INT(0, ret);
     free(bfx.loops);
+    free(bfx.jumps);
 }
 
 void test_bfx_build_loops_WithUnmatchedBrackets(void) {
@@ -31,6 +32,7 @@ void test_bfx_build_loops_WithUnmatchedBrackets(void) {
 
     TEST_ASSERT_EQUAL_INT(BFX_SYNTAX_ERROR, ret);
     free(bfx.loops);
+    free(bfx.jumps);
 }
 
 void test_bfx_build_loops_WithMoreLoopsThanInitialSize(void) {
@@ -48,6 +50,7 @@ void test_bfx_build_loops_WithMoreLoopsThanInitialSize(void) {
     TEST_ASSERT_EQUAL_INT((count - 1) * 2, bfx.loops[count - 1].start.idx);
     free(bfx.program);
     free(bfx.loops);
+    free(bfx.jumps);
 }
 
 void test_bfx_build_loops_ReusesLoopArray(void) {
@@ -63,6 +66,44 @@ void test_bfx_build_loops_ReusesLoopArray(void) {
     TEST_ASSERT_EQUAL_PTR(loops, bfx.loops);
     TEST_ASSERT_EQUAL_INT(1, bfx.loops_len);
     free(bfx.loops);
+    free(bfx.jumps);
+}
+
+void test_bfx_build_loops_WithDeeplyNestedLoops(void) {
+    BFX    bfx     = { 0 };
+    size_t depth   = BFX_INITIAL_LOOP_SIZE + 1;
+    char*  program = malloc(depth * 2);
+    TEST_ASSERT_NOT_NULL(program);
+    memset(program, '[', depth);
+    memset(program + depth, ']', depth);
+    bfx.program     = program;
+    bfx.program_len = depth * 2;
+
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_build_loops(&bfx));
+    TEST_ASSERT_EQUAL_INT(depth, bfx.loops_len);
+    TEST_ASSERT_EQUAL_INT(depth * 2 - 1, bfx_find_loop(&bfx)->end.idx);
+    free(program);
+    free(bfx.loops);
+    free(bfx.jumps);
+}
+
+void test_bfx_find_loop(void) {
+    BFX         bfx     = { 0 };
+    const char* program = "+[-]";
+    bfx.program         = (char*) program;
+    bfx.program_len     = strlen(program);
+
+    TEST_ASSERT_NULL(bfx_find_loop(&bfx)); // Loops are not built yet
+    TEST_ASSERT_EQUAL_INT(BFX_SUCCESS, bfx_build_loops(&bfx));
+    TEST_ASSERT_NULL(bfx_find_loop(&bfx)); // Not a bracket
+    bfx.ip = 1;
+    TEST_ASSERT_EQUAL_INT(3, bfx_find_loop(&bfx)->end.idx);
+    bfx.ip = 3;
+    TEST_ASSERT_EQUAL_INT(1, bfx_find_loop(&bfx)->start.idx);
+    bfx.ip = 4;
+    TEST_ASSERT_NULL(bfx_find_loop(&bfx)); // Past the end of the program
+    free(bfx.loops);
+    free(bfx.jumps);
 }
 
 static int       op_count;

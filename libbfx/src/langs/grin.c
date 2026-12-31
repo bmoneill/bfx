@@ -240,13 +240,12 @@ BFX_Error bfx_op_grin_dec_t(BFX* bfx, BFX_FileIndex* index) {
  */
 BFX_Error bfx_op_grin_loop_start(BFX* bfx, BFX_FileIndex* index) {
     if (!BFX_GRIN_DATA->tape[bfx->tp]) {
-        for (size_t i = 0; i < bfx->loops_len; i++) {
-            if (bfx->loops[i].start.idx == bfx->ip) {
-                bfx->ip         = bfx->loops[i].end.idx;
-                index->line     = bfx->loops[i].end.line;
-                index->line_idx = bfx->loops[i].end.line_idx;
-                return BFX_SUCCESS;
-            }
+        const BFX_Block* loop = bfx_find_loop(bfx);
+        if (loop) {
+            bfx->ip         = loop->end.idx;
+            index->line     = loop->end.line;
+            index->line_idx = loop->end.line_idx;
+            return BFX_SUCCESS;
         }
         fprintf(stderr,
                 "Unmatched '[' encountered at line (%d,%d)\n",
@@ -262,13 +261,12 @@ BFX_Error bfx_op_grin_loop_start(BFX* bfx, BFX_FileIndex* index) {
  */
 BFX_Error bfx_op_grin_loop_end(BFX* bfx, BFX_FileIndex* index) {
     if (BFX_GRIN_DATA->tape[bfx->tp]) {
-        for (size_t i = 0; i < bfx->loops_len; i++) {
-            if (bfx->loops[i].end.idx == bfx->ip) {
-                bfx->ip         = bfx->loops[i].start.idx;
-                index->line     = bfx->loops[i].start.line;
-                index->line_idx = bfx->loops[i].start.line_idx;
-                return BFX_SUCCESS;
-            }
+        const BFX_Block* loop = bfx_find_loop(bfx);
+        if (loop) {
+            bfx->ip         = loop->start.idx;
+            index->line     = loop->start.line;
+            index->line_idx = loop->start.line_idx;
+            return BFX_SUCCESS;
         }
         fprintf(stderr,
                 "Unmatched ']' encountered at line (%d,%d)\n",

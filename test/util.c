@@ -102,6 +102,7 @@ void initialize(const char* program_str) {
     free(bfx.program);
     free(bfx.tape);
     free(bfx.loops);
+    free(bfx.jumps);
     memset(&bfx, 0, sizeof(bfx));
 
     bfx.tape         = calloc(BFX_DEFAULT_TAPE_SIZE, sizeof(uint8_t));

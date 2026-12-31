@@ -79,6 +79,8 @@ void bfx_free(BFX* bfx) {
             free(bfx->loops);
             bfx->loops = NULL;
         }
+        free(bfx->jumps);
+        bfx->jumps = NULL;
     }
 }
 
