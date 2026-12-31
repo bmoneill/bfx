@@ -30,7 +30,9 @@ typedef struct {
     BFX_Error (*ops[128])(BFX*, BFX_FileIndex*); //!< Pointer to the array of operations
 } BFX_WeaveWrapper;
 
-static void* bfx_weave_create(void*);
+static void*     bfx_weave_create(void*);
+static BFX_Error bfx_weave_inc_t(BFX*, BFX_FileIndex*);
+static BFX_Error bfx_weave_dec_t(BFX*, BFX_FileIndex*);
 
 /**
  * @brief Initialize the Weave interpreter
@@ -124,7 +126,7 @@ BFX_Error bfx_weave_init(BFX* bfx) {
 BFX_Error bfx_weave_run(BFX* bfx) {
     BFX_Error (*ops[128])(BFX*, BFX_FileIndex*) = {
         [']'] = bfx_op_brainfuck_loop_end, ['['] = bfx_op_brainfuck_loop_start,
-        ['+'] = bfx_op_brainfuck_inc_t,    ['-'] = bfx_op_brainfuck_dec_t,
+        ['+'] = bfx_weave_inc_t,           ['-'] = bfx_weave_dec_t,
         ['>'] = bfx_op_brainfuck_inc_tp,   ['<'] = bfx_op_brainfuck_dec_tp,
         [','] = bfx_op_brainfuck_getchar,  ['.'] = bfx_op_brainfuck_putchar,
         ['~'] = bfx_op_weave_toggle,       [';'] = bfx_op_weave_exit,
@@ -206,6 +208,26 @@ static void* bfx_weave_create(void* data) {
     BFX_Error         ret     = bfx_parse_ops(bfx, wrapper->ops);
     free(wrapper);
     return (void*) (intptr_t) ret;
+}
+
+/**
+ * @brief Increment tape value (weave).
+ *
+ * Atomic, so that no update is lost when threads share a cell of the global tape.
+ */
+static BFX_Error bfx_weave_inc_t(BFX* bfx, BFX_FileIndex* index) {
+    __atomic_fetch_add(&bfx->tape[bfx->tp], 1, __ATOMIC_RELAXED);
+    return BFX_SUCCESS;
+}
+
+/**
+ * @brief Decrement tape value (weave).
+ *
+ * Atomic for the same reason as bfx_weave_inc_t().
+ */
+static BFX_Error bfx_weave_dec_t(BFX* bfx, BFX_FileIndex* index) {
+    __atomic_fetch_sub(&bfx->tape[bfx->tp], 1, __ATOMIC_RELAXED);
+    return BFX_SUCCESS;
 }
 
 /**
